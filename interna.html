@@ -303,6 +303,23 @@
       background: var(--bg-soft); border: 1px solid var(--border); border-radius: 6px;
       padding: 2px 6px; font-size: 11px; font-family: monospace; color: var(--text);
     }
+
+    /* Karty hubu notatek */
+    .note-card {
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; gap: 12px;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .note-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+    .note-icon {
+      width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -327,6 +344,9 @@
         <button class="nav-btn" id="tab-exam" onclick="switchTab('exam')">Egzamin</button>
         <button class="nav-btn" id="tab-review" onclick="switchTab('review')">Powtórka</button>
         <button class="nav-btn" id="tab-flashcards" onclick="switchTab('flashcards')">Fiszki 3D</button>
+        <button class="nav-btn" id="tab-notes" onclick="switchTab('notes')">
+          📚 Notatki <span class="nav-pill" style="background:var(--indigo);color:#fff;">7</span>
+        </button>
         <button class="nav-btn" id="tab-browser" onclick="switchTab('browser')">Baza</button>
         <button class="icon-btn" title="Reset postępów" onclick="openResetModal()">↺</button>
         <button class="icon-btn" id="theme-btn" title="Zmień motyw" onclick="toggleTheme()">☀️</button>
@@ -381,7 +401,7 @@
       </div>
 
       <!-- Quick Start Cards -->
-      <div class="grid grid-3">
+      <div class="grid grid-2">
         <div class="card stack" style="gap:12px;">
           <span class="badge badge-teal" style="width:fit-content;">TRYB NAUKI</span>
           <h3>Nauka z wyjaśnieniami</h3>
@@ -399,6 +419,12 @@
           <h3>Fiszki 3D (25 kart)</h3>
           <p class="text-sm muted">Normy, KDIGO, NYHA, EKG V1–V6, insulina, GKS, cukrzyca, tarczyca i zagadnienia z kolosów.</p>
           <button class="btn btn-emerald btn-full" onclick="switchTab('flashcards')" style="margin-top:auto;">Otwórz Fiszki 3D</button>
+        </div>
+        <div class="card stack" style="gap:12px;">
+          <span class="badge badge-amber" style="width:fit-content;">KOMPENDIUM • 7 ROZDZIAŁÓW</span>
+          <h3>📚 Notatki z podręcznika</h3>
+          <p class="text-sm muted">Kompletne notatki ze wszystkich 7 rozdziałów: ściągi liczb z zakrywaniem, 169 planów opieki ICNP/NANDA i badania.</p>
+          <button class="btn btn-amber btn-full" onclick="switchTab('notes')" style="margin-top:auto;">Otwórz Notatki →</button>
         </div>
       </div>
 
@@ -722,6 +748,33 @@
       </div>
 
       <div id="browser-list" class="stack" style="gap:12px;"></div>
+    </section>
+
+    <!-- ==================== 10. NOTATKI (HUB 7 ROZDZIAŁÓW) ==================== -->
+    <section id="view-notes" class="hidden stack">
+      <div class="card card-highlight stack" style="gap:14px;">
+        <div class="row-between">
+          <div>
+            <span class="badge badge-teal">BIBLIOTEKA NOTATEK • 7 STRON</span>
+            <h1 style="margin-top:6px;">📚 Notatki — Pielęgniarstwo Internistyczne</h1>
+            <p class="text-sm muted" id="notes-total-summary">Wybierz rozdział, aby otworzyć pełne opracowanie ze ściągą liczb, planami ICNP/NANDA i pytaniami sprawdzającymi.</p>
+          </div>
+          <div style="min-width:220px; flex:1; max-width:340px;">
+            <input type="text" id="notes-search" oninput="renderNotesHub()" placeholder="Szukaj zagadnienia (np. NYHA, OGTT, ERCP)..." style="width:100%;" />
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="notes-total-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div id="notes-grid" class="grid grid-2"></div>
+
+      <div id="notes-empty" class="hidden card" style="text-align:center; padding:36px;">
+        <div style="font-size:36px; margin-bottom:8px;">🔎</div>
+        <h3>Brak rozdziałów pasujących do frazy</h3>
+        <p class="text-sm muted" style="margin-top:4px;">Wyczyść wyszukiwarkę, aby zobaczyć wszystkie 7 opracowanych rozdziałów.</p>
+      </div>
     </section>
 
   </main>
@@ -1179,10 +1232,10 @@ function updateNavBadge() {
 
 function switchTab(tab) {
   if (activeQuiz.timerInt) { clearInterval(activeQuiz.timerInt); activeQuiz.timerInt = null; }
-  const views = ['dashboard', 'uncompleted', 'study', 'exam', 'review', 'quiz', 'results', 'flashcards', 'browser'];
+  const views = ['dashboard', 'uncompleted', 'study', 'exam', 'review', 'quiz', 'results', 'flashcards', 'notes', 'browser'];
   views.forEach(v => document.getElementById('view-' + v).classList.toggle('hidden', v !== tab));
 
-  const navTabs = ['dashboard', 'uncompleted', 'study', 'exam', 'review', 'flashcards', 'browser'];
+  const navTabs = ['dashboard', 'uncompleted', 'study', 'exam', 'review', 'flashcards', 'notes', 'browser'];
   navTabs.forEach(t => {
     const btn = document.getElementById('tab-' + t);
     if (btn) btn.classList.toggle('active', t === tab);
@@ -1195,6 +1248,7 @@ function switchTab(tab) {
   if (tab === 'uncompleted') renderUncompletedView();
   if (tab === 'review') renderReviewView();
   if (tab === 'flashcards') setFlashFilter(fc.filter);
+  if (tab === 'notes') renderNotesHub();
   if (tab === 'browser') renderBrowser();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1384,7 +1438,7 @@ function launchQuiz(mode, pool, shuffleOpts, useTimer, returnTab) {
     timerEl.classList.add('hidden');
   }
 
-  ['dashboard', 'uncompleted', 'study', 'exam', 'review', 'results', 'flashcards', 'browser'].forEach(v =>
+  ['dashboard', 'uncompleted', 'study', 'exam', 'review', 'results', 'flashcards', 'notes', 'browser'].forEach(v =>
     document.getElementById('view-' + v).classList.add('hidden')
   );
   document.getElementById('view-quiz').classList.remove('hidden');
@@ -1589,217 +1643,172 @@ function finishQuiz() {
 }
 
 // ============================================================================
-// 10. FISZKI 3D
+// 14. HUB NOTATEK (7 ROZDZIAŁÓW + ODCZYT POSTĘPU Z LOCALSTORAGE)
 // ============================================================================
-function setFlashFilter(f) {
-  fc.filter = f;
-  fc.idx = 0;
-  ['all', 'todo', 'known'].forEach(id => {
-    document.getElementById('ff-' + id).classList.toggle('active', id === f);
-  });
-  if (f === 'all') fc.list = [...FLASHCARDS];
-  else if (f === 'known') fc.list = FLASHCARDS.filter(c => state.knownFlashcards.includes(c.id));
-  else fc.list = FLASHCARDS.filter(c => !state.knownFlashcards.includes(c.id));
-  renderFlashcard();
+const NOTES_CHAPTERS = [
+  {
+    chapter: 'Rozdział 6',
+    title: 'Kardiologia (Układ krążenia)',
+    file: 'notatki_kardiologia.html',
+    storageKey: 'interna_notatki_kardiologia_v1',
+    totalSections: 7,
+    plansCount: 23,
+    icon: '❤️',
+    badgeClass: 'badge-rose',
+    desc: 'Nadciśnienie (ESH/ESC), zaburzenia rytmu, stymulator (60/15 cm), kardiowersja, dławica, OZW/zawał, kardiomiopatie, wady serca, ONS/PNS (NYHA), Holter, ECHO/TEE i koronarografia.',
+    keywords: 'nt nadciśnienie serce zawał ozw dławica ntg nyha stymulator kardiowersja holter echo tee koronarografia obrzęk płuc arytmie valsalva'
+  },
+  {
+    chapter: 'Rozdział 7',
+    title: 'Pulmonologia (Układ oddechowy)',
+    file: 'notatki_oddechowy.html',
+    storageKey: 'interna_notatki_oddechowy_v1',
+    totalSections: 9,
+    plansCount: 32,
+    icon: '🫁',
+    badgeClass: 'badge-teal',
+    desc: 'Zapalenie krtani i oskrzeli, zapalenie płuc PZP/SZP (CURB-65), COVID-19 (Borga/MRC), POChP, astma, gruźlica, rak płuc, niewydolność oddechowa, spirometria, PEF, bronchoskopia, gazometria i testy alergiczne.',
+    keywords: 'krtań oskrzela płuca pzp szp curb-65 covid sars pochp astma gruźlica rak płuc spirometria pef pikflometr bronchoskopia lidokaina gazometria alergiczne inhalator'
+  },
+  {
+    chapter: 'Rozdział 8',
+    title: 'Gastroenterologia (Układ pokarmowy)',
+    file: 'notatki_pokarmowy.html',
+    storageKey: 'interna_notatki_pokarmowy_v1',
+    totalSections: 8,
+    plansCount: 23,
+    icon: '🍽️',
+    badgeClass: 'badge-amber',
+    desc: 'Zapalenie i wrzody żołądka/dwunastnicy (H. pylori, zasady Kiersta), WZJG, Crohn, uchyłkowatość, OZT/PZT, pęcherzyk żółciowy, WZW A–E, marskość, żylaki, encefalopatia, gastroskopia, kolonoskopia i ERCP.',
+    keywords: 'żołądek wrzód pylori kierst wzjg crohn uchyłki trzustka ozt pzt pęcherzyk wątroba wzw marskość encefalopatia żylaki gastroskopia kolonoskopia sigmoidoskopia ercp kał usg tk'
+  },
+  {
+    chapter: 'Rozdziały 10 & 11',
+    title: 'Nefrologia (Układ moczowy, AKI, PChN)',
+    file: 'notatki_moczowy.html',
+    storageKey: 'interna_notatki_moczowy_v1',
+    totalSections: 9,
+    plansCount: 25,
+    icon: '💧',
+    badgeClass: 'badge-teal',
+    desc: 'Kamica (ESWL/PCNL), OŚZN/PŚZN, KZN, zespół nerczycowy, ZUM, biopsja nerki, cewnik Foleya, 4 fazy AKI, PChN G1–G5, flozyny, finerenon, HIF-PHI, hemodializa, CADO/ADO i transplantacja.',
+    keywords: 'nerki kamica eswl pcnl kzn śzn nerczycowy białkomocz zum cewnik foley biopsja aki pchn kdigo egfr flozyny finerenon roksadustat hemodializa dializa otrzewnowa cado ado tenckhoff przeszczep ketosteril'
+  },
+  {
+    chapter: 'Rozdział 12',
+    title: 'Endokrynologia',
+    file: 'notatki_endokryny.html',
+    storageKey: 'interna_notatki_endokryny_v1',
+    totalSections: 7,
+    plansCount: 26,
+    icon: '🧬',
+    badgeClass: 'badge-indigo',
+    desc: 'Przysadka (prolactinoma, akromegalia, gigantyzm, moczówka), tarczyca (Hashimoto, Graves-Basedow, radiojod I-131, przełom), przytarczyce (tężyczka), nadnercza (Cushing, Conn, Addison), BAC, scyntygrafia i test deksametazonem.',
+    keywords: 'przysadka prolactinoma akromegalia gigantyzm moczówka tarczyca hashimoto graves lewotyroksyna jod i-131 przełom przytarczyce tężyczka cushing conn addison bac scyntygrafia deksametazon liddle'
+  },
+  {
+    chapter: 'Rozdział 13',
+    title: 'Diabetologia (Cukrzyca)',
+    file: 'notatki_cukrzyca.html',
+    storageKey: 'interna_notatki_cukrzyca_v1',
+    totalSections: 6,
+    plansCount: 10,
+    icon: '📘',
+    badgeClass: 'badge-emerald',
+    desc: '4 klasy cukrzycy, LADA, DKA, hipoglikemia i glukagon, edukacja DESG, modele insulinoterapii (Baza-Bolus, pompa, CGM, wlew i.v. z nakładką), wymienniki WW, stopa cukrzycowa, OGTT i HbA1c.',
+    keywords: 'cukrzyca dm1 dm2 lada ciążowa dka kwasica hipoglikemia glukagon insulina pen pompa cgm wlew ww wymiennik desg stopa cukrzycowa ogtt hba1c profil glikemii'
+  },
+  {
+    chapter: 'Rozdział 14',
+    title: 'Reumatologia (Choroby reumatyczne)',
+    file: 'notatki_reumatologia.html',
+    storageKey: 'interna_notatki_reumatologia_v1',
+    totalSections: 9,
+    plansCount: 30,
+    icon: '🦴',
+    badgeClass: 'badge-indigo',
+    desc: 'RZS (MTX, LMPCh, Tabela 14.1 leków), ZZSK (HLA-B27), toczeń TRU, dna moczanowa (podagra), twardzina (Raynaud), ChZS (Heberden/Bouchard), artroskopia, nakłucie stawu oraz 7 skal (HAQ, BASFI, WOMAC, SF-36, AIMS-2, SScQoL, Pol-ENAT).',
+    keywords: 'rzs mtx lmpch gks nlpz kolchicyna biologiczne zzsk hla-b27 toczeń tru sle dna podagra twardzina raynaud chzs heberden bouchard artroskopia haq basfi womac sf-36 aims sscqol pol-enat'
+  }
+];
+
+function getChapterMasteredCount(storageKey) {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed.mastered) ? parsed.mastered.length : 0;
+  } catch (e) {
+    return 0;
+  }
 }
 
-function renderFlashcard() {
-  const empty = document.getElementById('fc-empty');
-  const stage = document.getElementById('fc-stage');
-  if (!fc.list.length) {
-    empty.classList.remove('hidden');
-    stage.classList.add('hidden');
+function renderNotesHub() {
+  const query = (document.getElementById('notes-search')?.value || '').trim().toLowerCase();
+  let totalAll = 0;
+  let doneAll = 0;
+
+  NOTES_CHAPTERS.forEach(ch => {
+    totalAll += ch.totalSections;
+    doneAll += Math.min(ch.totalSections, getChapterMasteredCount(ch.storageKey));
+  });
+
+  const totalPct = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+  document.getElementById('notes-total-bar').style.width = `${totalPct}%`;
+  document.getElementById('notes-total-summary').textContent =
+    `Opanowano łącznie ${doneAll} / ${totalAll} działów (${totalPct}%) w 7 rozdziałach (169 planów opieki ICNP®/NANDA).`;
+
+  const filtered = NOTES_CHAPTERS.filter(ch => {
+    if (!query) return true;
+    return (
+      ch.chapter.toLowerCase().includes(query) ||
+      ch.title.toLowerCase().includes(query) ||
+      ch.desc.toLowerCase().includes(query) ||
+      ch.keywords.toLowerCase().includes(query)
+    );
+  });
+
+  const gridEl = document.getElementById('notes-grid');
+  const emptyEl = document.getElementById('notes-empty');
+
+  if (!filtered.length) {
+    gridEl.innerHTML = '';
+    emptyEl.classList.remove('hidden');
     return;
   }
-  empty.classList.add('hidden');
-  stage.classList.remove('hidden');
-  if (fc.idx >= fc.list.length) fc.idx = 0;
 
-  const card = fc.list[fc.idx];
-  document.getElementById('fc-counter').textContent = `${fc.idx + 1} / ${fc.list.length}`;
-  document.getElementById('fc-front').textContent = card.front;
-  document.getElementById('fc-back').textContent = card.back;
-
-  const known = state.knownFlashcards.includes(card.id);
-  const badge = document.getElementById('fc-status-badge');
-  badge.textContent = known ? 'Umiem ✓' : 'Do powtórki';
-  badge.className = 'badge ' + (known ? 'badge-emerald' : 'badge-amber');
-
-  fc.flipped = false;
-  document.getElementById('fc-inner').classList.remove('flipped');
-}
-
-function flipFlashcard() {
-  fc.flipped = !fc.flipped;
-  document.getElementById('fc-inner').classList.toggle('flipped', fc.flipped);
-}
-
-function nextFlashcard() { if (fc.list.length) { fc.idx = (fc.idx + 1) % fc.list.length; renderFlashcard(); } }
-function prevFlashcard() { if (fc.list.length) { fc.idx = (fc.idx - 1 + fc.list.length) % fc.list.length; renderFlashcard(); } }
-
-function markFlashcard(known) {
-  if (!fc.list.length) return;
-  const id = fc.list[fc.idx].id;
-  if (known) {
-    if (!state.knownFlashcards.includes(id)) state.knownFlashcards.push(id);
-    showToast('Fiszka oznaczona jako opanowana ✓');
-  } else {
-    state.knownFlashcards = state.knownFlashcards.filter(x => x !== id);
-    showToast('Fiszka dodana do powtórki');
-  }
-  saveState();
-  if (fc.filter !== 'all') setFlashFilter(fc.filter);
-  else nextFlashcard();
-}
-
-// ============================================================================
-// 11. BAZA & WYSZUKIWARKA LIVE
-// ============================================================================
-function renderBrowser() {
-  const qStr = document.getElementById('browser-search').value.trim().toLowerCase();
-  const cat = document.getElementById('browser-cat').value || 'all';
-  const status = document.getElementById('browser-status').value || 'all';
-  const showAns = document.getElementById('browser-show-ans').checked;
-
-  const filtered = QUESTIONS.filter(q => {
-    if (cat !== 'all' && q.cat !== cat) return false;
-    if (status === 'completed' && !state.completedIds.includes(q.id)) return false;
-    if (status === 'uncompleted' && state.completedIds.includes(q.id)) return false;
-    if (status === 'wrong' && !state.wrongIds.includes(q.id)) return false;
-    if (status === 'starred' && !state.starredIds.includes(q.id)) return false;
-    if (!qStr) return true;
-    return q.q.toLowerCase().includes(qStr) || q.exp.toLowerCase().includes(qStr) || q.opts.some(o => o.toLowerCase().includes(qStr));
-  });
-
-  document.getElementById('browser-count').textContent = `Znaleziono: ${filtered.length} z ${QUESTIONS.length} pytań`;
-  const letters = ['A', 'B', 'C', 'D'];
-  document.getElementById('browser-list').innerHTML = filtered.map(q => {
-    const catName = CATEGORIES.find(c => c.id === q.cat)?.name || q.cat;
-    const isDone = state.completedIds.includes(q.id);
-    const isWrong = state.wrongIds.includes(q.id);
-    const isStar = state.starredIds.includes(q.id);
+  emptyEl.classList.add('hidden');
+  gridEl.innerHTML = filtered.map(ch => {
+    const done = Math.min(ch.totalSections, getChapterMasteredCount(ch.storageKey));
+    const pct = Math.round((done / ch.totalSections) * 100);
     return `
-      <div class="card stack" style="gap:10px;">
+      <a href="${ch.file}" class="card note-card">
         <div class="row-between">
-          <span class="text-xs" style="font-weight:800; color:var(--accent);">#${q.id} • ${catName}</span>
-          <div class="row" style="gap:6px;">
-            ${isDone ? '<span class="badge badge-emerald">Przerobione ✓</span>' : '<span class="badge badge-teal">Nieprzerobione</span>'}
-            ${isWrong ? '<span class="badge badge-rose">Błąd</span>' : ''}
-            ${isStar ? '<span class="badge badge-amber">★</span>' : ''}
+          <div class="row">
+            <div class="note-icon">${ch.icon}</div>
+            <div>
+              <span class="badge ${ch.badgeClass}">${ch.chapter}</span>
+              <h3 style="margin-top:4px;">${ch.title}</h3>
+            </div>
+          </div>
+          <span class="badge badge-teal">${ch.plansCount} ICNP</span>
+        </div>
+
+        <p class="text-sm muted" style="line-height:1.5;">${ch.desc}</p>
+
+        <div style="margin-top:auto; padding-top:6px;">
+          <div class="row-between text-xs muted" style="margin-bottom:6px;">
+            <span>Opanowane działy: <strong>${done} / ${ch.totalSections}</strong> (${pct}%)</span>
+            <span style="color:var(--accent); font-weight:800;">Otwórz notatki →</span>
+          </div>
+          <div class="progress-track" style="height:7px;">
+            <div class="progress-fill" style="width:${pct}%"></div>
           </div>
         </div>
-        <div style="font-weight:700; font-size:15px;">${q.q}</div>
-        <div class="grid grid-2" style="gap:8px;">
-          ${q.opts.map((o, i) => `
-            <div class="text-sm" style="padding:8px 12px; border-radius:10px; border:1px solid ${showAns && i === q.ans ? 'var(--emerald)' : 'var(--border)'}; background:${showAns && i === q.ans ? 'var(--emerald-soft)' : 'var(--bg-soft)'}; font-weight:${showAns && i === q.ans ? '700' : '400'};">
-              <strong>${letters[i]}.</strong> ${o}
-            </div>
-          `).join('')}
-        </div>
-        ${showAns ? `<div class="exp-box">💡 ${q.exp}</div>` : ''}
-      </div>
+      </a>
     `;
   }).join('');
 }
-
-// ============================================================================
-// 12. MODAL RESETU (BEZPIECZNY, 3 OPCJE + OPCJA KATEGORII)
-// ============================================================================
-function openResetModal() {
-  document.getElementById('modal-reset-cat-wrap').classList.add('hidden');
-  document.getElementById('modal-reset').classList.remove('hidden');
-}
-
-function openUncompResetModal() {
-  const catId = document.getElementById('uncomp-cat').value || 'all';
-  const wrap = document.getElementById('modal-reset-cat-wrap');
-  if (catId !== 'all') {
-    const catName = CATEGORIES.find(c => c.id === catId)?.name || catId;
-    document.getElementById('modal-reset-cat-label').textContent = `Przywróci wyłącznie pytania z kategorii „${catName}” do puli nieprzerobionych.`;
-    wrap.classList.remove('hidden');
-  } else {
-    wrap.classList.add('hidden');
-  }
-  document.getElementById('modal-reset').classList.remove('hidden');
-}
-
-function closeResetModal() {
-  document.getElementById('modal-reset').classList.add('hidden');
-}
-
-function resetCompletedOnly(catId = 'all') {
-  if (catId === 'all') {
-    state.completedIds = [];
-    showToast('Pula nieprzerobionych zresetowana (256/256)!');
-  } else {
-    const catQIds = QUESTIONS.filter(q => q.cat === catId).map(q => q.id);
-    state.completedIds = state.completedIds.filter(id => !catQIds.includes(id));
-    const catName = CATEGORIES.find(c => c.id === catId)?.name || catId;
-    showToast(`Zresetowano kategorię: ${catName}!`);
-  }
-  saveState();
-  refreshCurrentView();
-}
-
-function clearWrongOnly() {
-  state.wrongIds = [];
-  saveState();
-  showToast('Lista błędów została wyczyszczona!');
-  refreshCurrentView();
-}
-
-function fullResetAll() {
-  state.completedIds = [];
-  state.wrongIds = [];
-  state.starredIds = [];
-  state.knownFlashcards = [];
-  state.attempts = 0;
-  state.correctAttempts = 0;
-  saveState();
-  showToast('Wykonano pełny reset wszystkich danych!');
-  refreshCurrentView();
-}
-
-function refreshCurrentView() {
-  populateCategorySelects();
-  updateNavBadge();
-  renderDashboard();
-  renderUncompletedView();
-  renderReviewView();
-  if (!document.getElementById('view-browser').classList.contains('hidden')) renderBrowser();
-  if (!document.getElementById('view-flashcards').classList.contains('hidden')) setFlashFilter(fc.filter);
-}
-
-// ============================================================================
-// 13. SKRÓTY KLAWIATUROWE
-// ============================================================================
-document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-
-  // Fiszki 3D: Spacja obraca kartę
-  if (!document.getElementById('view-flashcards').classList.contains('hidden')) {
-    if (e.code === 'Space') { e.preventDefault(); flipFlashcard(); }
-    if (e.key === 'ArrowRight') nextFlashcard();
-    if (e.key === 'ArrowLeft') prevFlashcard();
-    return;
-  }
-
-  // Aktywny Quiz
-  if (!document.getElementById('view-quiz').classList.contains('hidden')) {
-    const k = e.key.toLowerCase();
-    const map = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
-    if (k in map) {
-      e.preventDefault();
-      selectQuizOption(map[k]);
-    } else if (e.key === 'Enter' || e.code === 'Space') {
-      const nextBtn = document.getElementById('quiz-next-btn');
-      if (!nextBtn.disabled) { e.preventDefault(); nextQuizQuestion(); }
-    } else if (k === 's') {
-      e.preventDefault();
-      toggleCurrentStar();
-    }
-  }
-});
 
 // ============================================================================
 // START

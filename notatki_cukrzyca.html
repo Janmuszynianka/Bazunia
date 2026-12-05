@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notatki: Cukrzyca — InternaQuiz Pro</title>
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Konfiguracja Tailwind: tryb ciemny na klasie oraz font Inter
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Minimalne wsparcie dla płynnego przewijania, offsetu kotwic i drukowania */
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 88px; }
+    .blur-cloze { filter: blur(6px); user-select: none; transition: filter 0.2s ease; cursor: pointer; }
+    .blur-cloze:hover, .blur-cloze.revealed { filter: blur(0); user-select: auto; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-break-avoid { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+  <!-- Pasek postępu przewijania na samej górze -->
+  <div class="fixed top-0 left-0 right-0 h-1 z-50 bg-slate-200/50 dark:bg-slate-800/60 no-print">
+    <div id="read-progress" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-150" style="width: 0%;"></div>
+  </div>
+
+  <!-- GÓRNY PASEK NAWIGACJI -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#0b1120]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-[64px] py-2 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & tytuł -->
+      <div class="flex items-center gap-3">
+        <a href="interna.html" title="Powrót do bazy pytań (po połączeniu plików)" class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-teal-500/20 hover:brightness-110 transition">
+          ♥
+        </a>
+        <div>
+          <div class="font-extrabold text-base sm:text-lg tracking-tight leading-tight">
+            Interna<span class="text-teal-500">Notatki</span> <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-600 dark:text-teal-400 align-middle ml-1">Rozdział 13</span>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Opieka pielęgniarska nad osobami z cukrzycą</div>
+        </div>
+      </div>
+
+      <!-- Kontrolki prawej strony -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Przełącznik trybu zakrywania liczb (Active Recall) -->
+        <button id="cloze-btn" onclick="toggleClozeMode()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition flex items-center gap-1.5" title="Zakryj kluczowe liczby i klikaj, aby je sprawdzać">
+          <span>🧠</span>
+          <span id="cloze-label">Zakryj liczby</span>
+        </button>
+
+        <!-- Drukuj / PDF -->
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden sm:inline-flex items-center gap-1.5" title="Drukuj lub zapisz jako PDF">
+          <span>🖨️</span>
+          <span>PDF</span>
+        </button>
+
+        <!-- Link do Quizu (gotowy pod późniejsze połączenie na GitHub Pages) -->
+        <a href="interna.html" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-teal-500 to-sky-600 text-white shadow-md shadow-teal-500/20 hover:brightness-110 transition inline-flex items-center gap-1.5">
+          <span>📝</span>
+          <span>Quiz</span>
+        </a>
+
+        <!-- Zmiana motywu -->
+        <button id="theme-btn" onclick="toggleTheme()" class="w-9 h-9 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center hover:border-teal-500 transition text-base" title="Zmień motyw jasny/ciemny">
+          ☀️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GŁÓWNY KONTENER (SIDEBAR + TREŚĆ) -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEWY PANEL BOCZNY (SPIS TREŚCI + POSTĘP) -->
+    <aside class="lg:col-span-3 lg:sticky lg:top-24 space-y-4 no-print">
+      <!-- Wyszukiwarka notatek -->
+      <div class="bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <label for="note-search" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Szukaj w notatkach</label>
+        <div class="relative">
+          <input id="note-search" type="text" oninput="filterNotes()" placeholder="np. glukagon, OGTT, 1 WW, LADA..." class="w-full rounded-xl bg-slate-100 dark:bg-[#0f172a] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 transition" />
+          <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-rose-400 px-1.5 py-0.5">✕</button>
+        </div>
+        <div id="search-status" class="text-xs text-slate-500 dark:text-slate-400 mt-2 hidden"></div>
+      </div>
+
+      <!-- Postęp opanowania rozdziału -->
+      <div class="bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Opanowane sekcje</span>
+          <span id="mastery-text" class="text-xs font-extrabold text-teal-600 dark:text-teal-400">0 / 6</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="mastery-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Odhaczaj przeczytane działy — postęp zapisuje się w przeglądarce.</p>
+      </div>
+
+      <!-- Spis treści -->
+      <nav class="bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2.5 py-1.5">Spis treści</div>
+        <ul class="space-y-1 text-sm font-semibold" id="toc-list">
+          <li><a href="#sec-numbers" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>⚡ Ściąga liczbowa</span><span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400">TOP</span></a></li>
+          <li><a href="#sec-obraz" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>1. Obraz kliniczny i typy</span><span id="toc-check-1" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-problemy" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>2. Plany opieki (10 ICNP)</span><span id="toc-check-2" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-edukacja" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>3. Edukacja terapeutyczna</span><span id="toc-check-3" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-insulina" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>4. Leczenie insuliną</span><span id="toc-check-4" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-badania" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>5. Badania diagnostyczne</span><span id="toc-check-5" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-pytania" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>6. Pytania sprawdzające</span><span id="toc-check-6" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- PRAWA KOLUMNA: GŁÓWNA TREŚĆ NOTATEK -->
+    <main class="lg:col-span-9 space-y-8">
+
+      <!-- HERO / WSTĘP -->
+      <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-teal-600/15 via-blue-600/10 to-indigo-600/10 border border-teal-500/30 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-teal-500/20 text-teal-700 dark:text-teal-300">Pielęgniarstwo Internistyczne</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Rozdział 13</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Opieka pielęgniarska nad osobami z cukrzycą</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
+          Kompletne opracowanie na podstawie rozdziału: B. Wierusz-Wysocka, D. Zozulińska-Ziółkiewicz, E. Drozd-Gajdus, J. Stanisławska.
+        </p>
+
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="rounded-xl bg-white/80 dark:bg-[#111a2e]/80 border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 mb-1">🎯 Cel 1</div>
+            Rozpoznawanie problemów pielęgnacyjnych (ICNP/NANDA) i planowanie interwencji.
+          </div>
+          <div class="rounded-xl bg-white/80 dark:bg-[#111a2e]/80 border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="font-extrabold text-blue-600 dark:text-blue-400 mb-1">🧪 Cel 2</div>
+            Przygotowanie pacjenta i opieka po specjalistycznych badaniach (OGTT, profil, HbA1c).
+          </div>
+          <div class="rounded-xl bg-white/80 dark:bg-[#111a2e]/80 border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="font-extrabold text-indigo-600 dark:text-indigo-400 mb-1">🎓 Cel 3</div>
+            Edukacja terapeutyczna, insulinoterapia, żywienie i prewencja powikłań.
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 0: ŚCIĄGA LICZBOWA NA EGZAMIN -->
+      <!-- ================================================================== -->
+      <section id="sec-numbers" class="searchable-block bg-white dark:bg-[#152038] border border-amber-500/40 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400">MUST-KNOW NA KOLOSA</span>
+            <h2 class="text-xl font-extrabold mt-1">⚡ Szybka ściąga najważniejszych liczb z rozdziału</h2>
+          </div>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Kliknij „🧠 Zakryj liczby” na górze, aby trenować pamięć!</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Norma glikemii na czczo (8–14 h)</div>
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 text-base mt-0.5"><span class="cloze-val">≤ 99 mg/dl (5,5 mmol/l)</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">2 h po posiłku: <span class="cloze-val font-bold text-slate-700 dark:text-slate-200">&lt; 140 mg/dl</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Alert hipoglikemii / ciężka hipo</div>
+            <div class="font-extrabold text-rose-600 dark:text-rose-400 text-base mt-0.5"><span class="cloze-val">&lt; 70 mg/dl (55–70)</span> / <span class="cloze-val">&lt; 55 mg/dl</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Lekka: <span class="cloze-val font-bold">10–20 g</span> cukrów prostych + kontrola po <span class="cloze-val font-bold">15 min</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Ciężka hipoglikemia (i.v. / glukagon)</div>
+            <div class="font-extrabold text-rose-600 dark:text-rose-400 text-base mt-0.5"><span class="cloze-val">0,2 g/kg m.c.</span> 20% glukozy i.v.</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Glukagon: <span class="cloze-val font-bold">1 mg</span> (1–2 mg) s.c./i.m./i.v. lub <span class="cloze-val font-bold">3 mg</span> donosowo</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">1 Wymiennik Węglowodanowy (WW)</div>
+            <div class="font-extrabold text-blue-600 dark:text-blue-400 text-base mt-0.5"><span class="cloze-val">10 g</span> węglowodanów</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Podnosi glikemię o <span class="cloze-val font-bold">30–50 mg/dl</span> (1 j. insuliny obniża podobnie)</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Wlew dożylny insuliny (pompa)</div>
+            <div class="font-extrabold text-indigo-600 dark:text-indigo-400 text-base mt-0.5">Stężenie <span class="cloze-val">1 j. / 1 ml</span> 0,9% NaCl</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Spadek maks. <span class="cloze-val font-bold">100 mg/dl/h</span> • t½ i.v. ≈ <span class="cloze-val font-bold">15 min</span> • nakładka <span class="cloze-val font-bold">30–60 min</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Przechowywanie insuliny i technika</div>
+            <div class="font-extrabold text-emerald-600 dark:text-emerald-400 text-base mt-0.5"><span class="cloze-val">2–8°C</span> / temp. pok. <span class="cloze-val">4 tyg.</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Odstęp wkłuć <span class="cloze-val font-bold">≥ 2 cm</span> • drożność <span class="cloze-val font-bold">2–4 j.</span> • igła pod skórą <span class="cloze-val font-bold">~5 s</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">OGTT (Doustny test obciążenia)</div>
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 text-base mt-0.5"><span class="cloze-val">75 g</span> w <span class="cloze-val">250–300 ml</span> w <span class="cloze-val">5 min</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Na czczo <span class="cloze-val font-bold">8–12 h</span> • ciąża: <span class="cloze-val font-bold">24–28 tyg.</span> (0, 60, 120 min)</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">HbA1c (hemoglobina glikowana)</div>
+            <div class="font-extrabold text-indigo-600 dark:text-indigo-400 text-base mt-0.5">Średnia z <span class="cloze-val">3 miesięcy</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ostatni miesiąc = <span class="cloze-val font-bold">50%</span> wyniku • stabilni: <span class="cloze-val font-bold">1–2×/rok</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Edukacja DESG & Dieta</div>
+            <div class="font-extrabold text-amber-600 dark:text-amber-400 text-base mt-0.5">Wstępna: <span class="cloze-val">5 h</span> (doustne) / <span class="cloze-val">9 h</span> (insulina)</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">NaCl <span class="cloze-val font-bold">≤ 5 g/d</span> • IG <span class="cloze-val font-bold">&lt; 50%</span> • 5 posiłków (ostatni <span class="cloze-val font-bold">≤ 19:00</span>)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 1: 13.1.1. OBRAZ KLINICZNY I KLASYFIKACJA -->
+      <!-- ================================================================== -->
+      <section id="sec-obraz" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">13.1.1 • Podstawy kliniczne</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">1. Obraz kliniczny i klasyfikacja cukrzycy</h2>
+          </div>
+          <button onclick="toggleSectionMastery(1)" id="btn-mastery-1" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">
+            ☐ Oznacz jako opanowane
+          </button>
+        </div>
+
+        <!-- Definicja -->
+        <div class="p-4 rounded-xl bg-teal-500/10 border border-teal-500/30 text-sm leading-relaxed">
+          <strong class="text-teal-700 dark:text-teal-300">Definicja:</strong> Cukrzyca to zespół zaburzeń nieprawidłowej regulacji metabolizmu <strong>węglowodanów, lipidów i białek</strong>. Najbardziej typową cechą biochemiczną jest <strong>przewlekła hiperglikemia</strong> wynikająca z bezwzględnego lub względnego niedoboru insuliny.
+        </div>
+
+        <!-- 4 klasy cukrzycy -->
+        <div>
+          <h3 class="text-base font-extrabold mb-3">Obowiązująca klasyfikacja — 4 klasy cukrzycy</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+              <span class="inline-block px-2 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-extrabold text-xs mb-1.5">KLASA I</span>
+              <div class="font-bold mb-1">Cukrzyca typu 1</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">Autoimmunologiczna, nieodwracalna destrukcja komórek β wysp trzustkowych Langerhansa → <strong>bezwzględny niedobór insuliny</strong>. Może wystąpić w każdym wieku. Po 30. r.ż. przebiega wolniej — historycznie nazywana <strong>LADA</strong> (obecnie uznawana za postać kliniczną DM1).</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+              <span class="inline-block px-2 py-0.5 rounded bg-teal-500/15 text-teal-600 dark:text-teal-400 font-extrabold text-xs mb-1.5">KLASA II</span>
+              <div class="font-bold mb-1">Cukrzyca typu 2 (<span class="cloze-val">90%</span> u dorosłych)</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">Postępująca utrata zdolności komórek β do sekrecji insuliny + <strong>insulinooporność</strong> (główna przyczyna: otyłość brzuszna). Początkowo hiperinsulinemia niewystarczająca dla potrzeb. Przez wiele lat może być nierozpoznawana.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+              <span class="inline-block px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-extrabold text-xs mb-1.5">KLASA III</span>
+              <div class="font-bold mb-1">Inne szczególne typy o znanej etiologii</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">Defekty genetyczne kom. β i działania insuliny, choroby trzustki zewnątrzwydzielniczej (np. mukowiscydoza, zapalenie, rak, pankreatektomia), endokrynopatie, leki/chemikalia, infekcje, rzadkie postaci immunologiczne i zespoły genetyczne.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+              <span class="inline-block px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-extrabold text-xs mb-1.5">KLASA IV</span>
+              <div class="font-bold mb-1">Cukrzyca ciążowa</div>
+              <p class="text-slate-600 dark:text-slate-300 text-xs leading-relaxed">Rozpoznana u kobiety w trakcie ciąży (diagnostyka OGTT w <span class="cloze-val font-bold">24–28. tyg.</span> ciąży). Gdy sama dieta nie normalizuje glikemii → wskazanie do insulinoterapii.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Porównanie objawów DM1 vs DKA vs DM2 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <!-- DM1 -->
+          <div class="p-4 rounded-xl bg-blue-500/5 border border-blue-500/25 space-y-2">
+            <h4 class="font-extrabold text-blue-600 dark:text-blue-400">Objawy DM1 (burzliwsze u młodszych)</h4>
+            <p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Klasyczne (hiperglikemia + diureza osmotyczna):</p>
+            <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li>Wielomocz (<strong>poliuria</strong>) i oddawanie moczu w nocy (<strong>nykturia</strong>)</li>
+              <li>Wzmożone pragnienie (<strong>polidypsja</strong>)</li>
+              <li>Wzmożone łaknienie (<strong>polifagia</strong>)</li>
+              <li>Zmniejszenie masy ciała</li>
+            </ul>
+            <p class="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 pt-1">Dodatkowe:</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Zmęczenie, osłabienie, kurcze mięśni, zaburzenia widzenia, zmiany grzybicze (jama ustna, narządy płciowe) lub bakteryjne skóry.</p>
+          </div>
+
+          <!-- DKA -->
+          <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/30 space-y-2">
+            <h4 class="font-extrabold text-rose-600 dark:text-rose-400">Objawy kwasicy ketonowej (DKA)</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Brak insuliny → spalanie tłuszczów → gromadzenie ciał ketonowych.</p>
+            <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li>Nasilona <strong>polidypsja i poliuria</strong></li>
+              <li>Nudności i wymioty</li>
+              <li>Odwodnienie</li>
+              <li>Zaburzenia świadomości</li>
+              <li>Kwasiczy <strong>oddech Kussmaula</strong></li>
+            </ul>
+          </div>
+
+          <!-- DM2 -->
+          <div class="p-4 rounded-xl bg-teal-500/5 border border-teal-500/25 space-y-2">
+            <h4 class="font-extrabold text-teal-600 dark:text-teal-400">Obraz kliniczny DM2</h4>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Pragnienie, wielomocz i spadek masy ciała występują <strong>stosunkowo rzadko</strong>.</p>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+              <li>Zmęczenie, zaburzenia widzenia/koncentracji/pamięci, świąd okolic płciowych, nawracające infekcje skóry, owrzodzenia stopy, parestezje, bóle głowy, hipotermia.</li>
+              <li><strong>Makroangiopatia:</strong> ChNS, choroba naczyniowa mózgu, miażdżyca naczyń obwodowych (chromanie).</li>
+              <li><strong>Mikroangiopatia:</strong> retinopatia, nefropatia, neuropatia cukrzycowa.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 2: PROBLEMY PIELĘGNACYJNE I INTERWENCJE (10 PLANÓW OPIEKI) -->
+      <!-- ================================================================== -->
+      <section id="sec-problemy" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">Diagnozy ICNP® & NANDA</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">2. Problemy pielęgnacyjne i interwencje (10 planów opieki)</h2>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="toggleAllPlans(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-teal-500/15 hover:text-teal-500 transition">Rozwiń wszystkie</button>
+            <button onclick="toggleAllPlans(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-teal-500/15 hover:text-teal-500 transition">Zwiń</button>
+            <button onclick="toggleSectionMastery(2)" id="btn-mastery-2" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz</button>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Kliknij dowolny problem pielęgnacyjny, aby rozwinąć kody ICNP, diagnozę NANDA, cele opieki i kompletne działania pielęgniarskie.</p>
+
+        <!-- Lista generowana dynamicznie z JS (100% wierna PDF) -->
+        <div id="care-plans-container" class="space-y-3"></div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 3: 13.2. EDUKACJA TERAPEUTYCZNA -->
+      <!-- ================================================================== -->
+      <section id="sec-edukacja" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">13.2 • Edukacja pacjenta</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">3. Edukacja terapeutyczna w cukrzycy</h2>
+          </div>
+          <button onclick="toggleSectionMastery(3)" id="btn-mastery-3" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">
+            ☐ Oznacz jako opanowane
+          </button>
+        </div>
+
+        <!-- 4 filary terapii -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs sm:text-sm font-bold">
+          <div class="p-3 rounded-xl bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-teal-300">1. Edukacja</div>
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">2. Zdrowe żywienie</div>
+          <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-300">3. Wysiłek fizyczny</div>
+          <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300">4. Farmakoterapia</div>
+        </div>
+
+        <!-- Zespół i DESG -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-base">13.2.1. Zespół edukacyjno-terapeutyczny</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"><strong>Minimum:</strong> lekarz + edukator (przeszkolona pielęgniarka).</p>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"><strong>Optymalnie także:</strong> dietetyk, psycholog, pracownik socjalny, fizjoterapeuta.</p>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-600 dark:text-slate-400 pt-1">
+              <li><strong>Lekarz:</strong> strategia, cele terapii, <em>dostosowuje terapię do sposobu życia pacjenta (a nie odwrotnie!)</em>.</li>
+              <li><strong>Pielęgniarka:</strong> najbliższy kontakt z chorym, stałe sprawdzanie wiedzy i umiejętności, <strong>pozytywna motywacja</strong> (pochwała działa lepiej niż ganienie, szczególnie u seniorów i zagubionych), podawanie przykładów osób żyjących aktywnie mimo cukrzycy.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-base">8 zaleceń DESG dla edukatora</h3>
+            <ol class="list-decimal pl-5 space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li>Bądź cierpliwy.</li>
+              <li>Postaw się w sytuacji pacjenta.</li>
+              <li>Zawsze dokładnie wysłuchaj chorego.</li>
+              <li>Słuchaj tak, aby dowiedzieć się, czy rozmówca zrozumiał, co powiedziałeś.</li>
+              <li>Tłumacz tak, abyś został zrozumiany (bez skomplikowanego żargonu!).</li>
+              <li>Nauczaj przez ciągłe ćwiczenia.</li>
+              <li>Oceniaj, poprawiaj, decyduj.</li>
+              <li>Znajdź i wskazuj błędy oraz dociekaj ich przyczyny.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Fazy akceptacji + statystyki + czas DESG -->
+        <div class="space-y-4">
+          <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+            <h3 class="font-extrabold text-sm sm:text-base mb-2">13.2.2. Fazy przebiegu psychologicznego choroby przewlekłej</h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">1. Nieufność i niewiara („dlaczego ja?”)</span>
+              <span>→</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">2. Złość i agresja</span>
+              <span>→</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">3. Obojętność i depresja</span>
+              <span>→</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">4. Wzmożony krytycyzm</span>
+              <span>→</span>
+              <span class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">5. Akceptacja (NAJLEPSZA do systemowej edukacji!)</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-2.5">
+              Edukację zaczynamy <strong>od momentu rozpoznania</strong> (stopniowo, najpierw indywidualnie + włączenie rodziny). Łączenie edukacji indywidualnej i grupowej daje najwyższą skuteczność.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
+              <div class="font-extrabold text-amber-700 dark:text-amber-300 mb-1">📊 Ile zapamiętuje pacjent?</div>
+              <ul class="space-y-1 text-slate-700 dark:text-slate-300">
+                <li>• Zapamiętuje maks. <strong class="cloze-val">10–15%</strong> informacji</li>
+                <li>• Ponad <strong class="cloze-val">50%</strong> nie rozumie słów lekarza</li>
+                <li>• Dalsze <strong class="cloze-val">25%</strong> interpretuje je błędnie</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl bg-teal-500/10 border border-teal-500/30">
+              <div class="font-extrabold text-teal-700 dark:text-teal-300 mb-1">⏱️ Czas edukacji wg DESG</div>
+              <ul class="space-y-1 text-slate-700 dark:text-slate-300">
+                <li>• Wstępna (dieta / doustne): <strong class="cloze-val">≥ 5 godz.</strong></li>
+                <li>• Wstępna (insulina): <strong class="cloze-val">ok. 9 godz.</strong></li>
+                <li>• Roczna kontynuacja: <strong class="cloze-val">5–9 h</strong> (DM2), <strong class="cloze-val">7–14 h</strong> (DM1)</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+              <div class="font-extrabold text-emerald-700 dark:text-emerald-300 mb-1">💬 4 prawdy na 1. wizycie</div>
+              <ul class="space-y-1 text-slate-700 dark:text-slate-300 text-xs">
+                <li>• Nie musi zaburzać trybu życia</li>
+                <li>• Dobrze kontrolowana nie skraca życia i nie daje kalectwa</li>
+                <li>• Kobieta z cukrzycą może urodzić zdrowe dzieci</li>
+                <li>• Dieta cukrzycowa = ogólne zasady zdrowego żywienia (na 1. wizycie tylko o regularności!)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Program edukacji -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-3 text-sm">
+          <h3 class="font-extrabold text-base">13.2.3. Program edukacji terapeutycznej</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <div class="font-extrabold text-teal-600 dark:text-teal-400 uppercase mb-1.5">Dla każdego chorego</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                <li>Przyczyny, objawy, postępowanie w hiper- i hipoglikemii (noszenie karty informacyjnej i cukrów prostych)</li>
+                <li>Samokontrola: glukometr, paski (glukozuria, ketonuria), CGM, RR, masa ciała, dzienniczek</li>
+                <li>Prewencja powikłań (dno oka, lipidogram, EKG, RTG, nerki, stopa)</li>
+                <li>Żywienie, wysiłek fizyczny, prowadzenie pojazdów, sytuacje szczególne (podróż, ciąża, choroba)</li>
+                <li>Problemy psychiczne / wypalenie cukrzycowe (<em>diabetes distress</em>), szczepienia, prawa socjalne</li>
+              </ul>
+            </div>
+            <div>
+              <div class="font-extrabold text-blue-600 dark:text-blue-400 uppercase mb-1.5">Dodatkowo przy insulinie</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                <li>Zasady przechowywania insuliny</li>
+                <li>Technika przygotowywania iniekcji</li>
+                <li>Sposób wstrzykiwania i zalecane miejsca</li>
+                <li>Zasady insulinoterapii w podróży (zmiana stref czasowych i klimatycznych)</li>
+              </ul>
+            </div>
+            <div>
+              <div class="font-extrabold text-indigo-600 dark:text-indigo-400 uppercase mb-1.5">Pompa insulinowa & Pętla (SPED / GoPump)</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+                <li>Programowanie wlewu podstawowego i czasowej bazy</li>
+                <li>Bolusy: proste, przedłużone i złożone; kalkulator bolusa i aktywna insulina</li>
+                <li>Zakładanie zestawów infuzyjnych, postępowanie w awarii pompy (powrót do penów!) i przy początkowej DKA</li>
+                <li>Liczenie węglowodanów, białek i tłuszczów; e-dzienniczek w chmurze; odrębna edukacja dla pętli zamkniętej</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 4: 13.3. PODSTAWOWE ZASADY LECZENIA INSULINĄ -->
+      <!-- ================================================================== -->
+      <section id="sec-insulina" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">13.3 • Insulinoterapia</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">4. Podstawowe zasady leczenia insuliną</h2>
+          </div>
+          <button onclick="toggleSectionMastery(4)" id="btn-mastery-4" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">
+            ☐ Oznacz jako opanowane
+          </button>
+        </div>
+
+        <!-- Historia, produkcja, 5 grup -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold">Podstawy i otrzymywanie</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">Hormon anaboliczny z komórek β trzustki. Odkryta w <strong class="cloze-val">1921 r.</strong> (Banting, Best, Collip), pierwszy lek w <strong class="cloze-val">1922 r.</strong> W XXI w. zakończono produkcję insulin zwierzęcych.</p>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Dziś: <strong>insuliny humanizowane (HM)</strong> i <strong>analogi</strong> (zmieniona kinetyka, ten sam efekt biologiczny). Otrzymywane metodą inżynierii genetycznej z:</p>
+            <ul class="list-disc pl-4 text-xs text-slate-600 dark:text-slate-400">
+              <li><em>Escherichia coli</em> (Lilly, Bioton, Sanofi-Aventis, Polfa Tarchomin)</li>
+              <li><em>Saccharomyces cerevisiae</em> — drożdże (Novo Nordisk)</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold">5 grup preparatów wg profilu działania</h3>
+            <ol class="list-decimal pl-5 space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li><strong>Krótko działające (ludzkie):</strong> Actrapid, Humulin R, Gensulin R, Polhumin R, Insuman Rapid</li>
+              <li><strong>Szybko działające analogi:</strong> NovoRapid, Humalog, Liprolog, Apidra + <strong>ultraszybki</strong> Fiasp</li>
+              <li><strong>O pośrednim czasie działania (NPH):</strong> Neutral Protamine Hagedorn (mętna zawiesina)</li>
+              <li><strong>Długo działające analogi:</strong> glargine U100, detemir</li>
+              <li><strong>Ultradługo działające analogi:</strong> glargine U300, degludec</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Drogi podawania + Technika iniekcji -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-blue-500/5 border border-blue-500/25 space-y-2">
+            <h3 class="font-extrabold text-blue-600 dark:text-blue-400">13.3.1. Sposoby podawania (s.c. vs i.v.)</h3>
+            <p class="text-xs sm:text-sm"><strong>Podskórnie (s.c.):</strong> wstrzykiwacze (peny), insulinówki (100 j./1 ml = precyzja do 1 j.) lub pompa insulinowa.</p>
+            <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/25 text-xs">
+              <strong class="text-rose-600 dark:text-rose-400">Dożylnie (i.v.) — WYŁĄCZNIE w szpitalu i TYLKO krótko działające lub szybko działające analogi!</strong>
+              <ul class="list-disc pl-4 mt-1 space-y-0.5 text-slate-700 dark:text-slate-300">
+                <li>Ostre stany hiperglikemiczne (DKA, HHS, kwasica mleczanowa)</li>
+                <li>Przełamanie glukotoksyczności</li>
+                <li>Żywienie parenteralne (np. zabieg operacyjny)</li>
+                <li>Stany nagłe wymagające szybkiego wyrównania (np. 1. doba OZW)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/25 space-y-2">
+            <h3 class="font-extrabold text-emerald-600 dark:text-emerald-400">13.3.2. Technika iniekcji & Przechowywanie</h3>
+            <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <li>Preparaty mętne (NPH, mieszanki) → <strong>dokładnie wymieszać</strong> (kilkukrotne odwracanie fiolki/wkładu).</li>
+              <li>Sprawdzenie drożności igły: wystrzyknąć <strong class="cloze-val">2–4 j.</strong> insuliny.</li>
+              <li>Skóra musi być czysta (brak bezwzględnej potrzeby odkażania).</li>
+              <li><strong>4 okolice:</strong> brzuch (szybkie — najszybciej i najstabilniej), zewn. udo (przedłużone — wolniej), górna połowa pośladka, zewn. ramię (tylko 2. osoba lub igła <strong class="cloze-val">4–5 mm</strong>).</li>
+              <li>Igły <strong>&gt; 5 mm</strong> → uchwycić fałd skórny, wkłucie pod kątem <strong class="cloze-val">45° lub 90°</strong>.</li>
+              <li>Pozostawić igłę pod skórą ok. <strong class="cloze-val">5 sekund</strong> (w innych podręcznikach 5–10 s).</li>
+              <li>Rotacja miejsc w odległości <strong class="cloze-val">≥ 2 cm</strong> (schemat „zegara” lub litery „M”) → zapobiega przerostowi/zanikowi tkanki.</li>
+              <li><strong>Przechowywanie:</strong> zapas <strong class="cloze-val">2–8°C</strong> (dolna półka lodówki); w użyciu (temp. pok.) do <strong class="cloze-val">4 tygodni</strong>; zamrożona (&lt;0°C) lub zmieniona wizualnie → wyrzucić! Nie wstrzykiwać zimnej prosto z lodówki.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Wskazania do insulinoterapii -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 text-sm space-y-2">
+          <h3 class="font-extrabold">13.3.3. Wskazania do leczenia insuliną</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-blue-600 dark:text-blue-400 mb-1">Bezwzględny niedobór</div>
+              DM1, część długotrwałej DM2, uszkodzenie trzustki (mukowiscydoza, zapalenie, rak, stan po pankreatektomii), klasa III (wtórna).
+            </div>
+            <div class="p-3 rounded-lg bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-teal-600 dark:text-teal-400 mb-1">Przewlekłe w DM2</div>
+              Brak wyrównania mimo diety, ruchu i max dawek leków nieinsulinowych (<strong class="cloze-val">HbA1c &gt; 7%</strong>) lub przeciwwskazania/alergia na leki doustne.
+            </div>
+            <div class="p-3 rounded-lg bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-amber-600 dark:text-amber-400 mb-1">Okresowe (DM2) & Ciąża</div>
+              Ciąża (DM2 i ciążowa, gdy dieta nie wystarcza), okres okołooperacyjny, OZW, udar mózgu, choroby dodatkowe, okresowa steroidoterapia (GKS).
+            </div>
+          </div>
+        </div>
+
+        <!-- Modele insulinoterapii -->
+        <div class="space-y-3">
+          <h3 class="font-extrabold text-base">13.3.4. Modele leczenia insuliną</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <!-- Baza plus & Baza-Bolus -->
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="font-extrabold text-teal-600 dark:text-teal-400">Model „Baza” Plus & „Baza”–Bolus (stałe dawki)</div>
+              <p><strong>Baza Plus (DM2):</strong> do insuliny bazowej (i leków doustnych) dodaje się 1 bolus szybko działającego analogu przed największym posiłkiem.</p>
+              <p><strong>Baza–Bolus (częsty w szpitalu):</strong> zapotrzebowanie dobowe <strong class="cloze-val">0,5–1 j./kg m.c.</strong></p>
+              <ul class="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300">
+                <li><strong>Baza = <span class="cloze-val">40–50%</span></strong> dobowej dawki (NPH 2×/d: 40–50% o 6–7:00 i 50–60% o 22:00; analog długo/ultradługo 1× wieczorem).</li>
+                <li><strong>Bolusy przed posiłkami:</strong> śniadanie <strong class="cloze-val">~50%</strong> (najmniejsza wrażliwość!), obiad <strong class="cloze-val">~20%</strong>, kolacja <strong class="cloze-val">~30%</strong> dawki szybko działającej.</li>
+              </ul>
+            </div>
+
+            <!-- Intensywna czynnościowa -->
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="font-extrabold text-blue-600 dark:text-blue-400">Intensywna czynnościowa (preferowana w DM1)</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300">
+                <li>Dawki doposiłkowe <strong>zmienne</strong> (zależą od glikemii, liczby WW i wysiłku).</li>
+                <li><strong>Przelicznik:</strong> <strong class="cloze-val">1 WW = 10 g</strong> węglowodanów → wzrost glikemii o <strong class="cloze-val">30–50 mg/dl</strong> (1,6–2,8 mmol/l); 1 j. insuliny obniża o podobną wartość.</li>
+                <li><strong>Odstęp przed posiłkiem:</strong>
+                  <br>• Insulina ludzka krótko: <strong class="cloze-val">30 min</strong> (przy &gt;200 mg/dl do 60 min).
+                  <br>• Analog szybko/ultraszybko: <strong>bezpośrednio</strong> (200–250 mg/dl → <strong class="cloze-val">15 min</strong>; &gt;250 mg/dl → najpierw korekta, a po <strong class="cloze-val">≥1 h</strong> dawka na posiłek!).</li>
+                <li><strong>Pętla zamknięta:</strong> pompa + CGM + algorytm (MiniMed 780G, mylife CamAPS FX, DIY).</li>
+              </ul>
+            </div>
+
+            <!-- DM2 -->
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+              <div class="font-extrabold text-indigo-600 dark:text-indigo-400">Insulinoterapia w cukrzycy typu 2 + CGM</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300">
+                <li>Pierwsza terapia iniekcyjna w DM2: <strong>agonista receptora GLP-1</strong> (lub preparat złożony GLP-1 + analog długo działający).</li>
+                <li>Insulina bazowa wieczorem/przed snem: dawka startowa <strong class="cloze-val">0,1–0,2 j./kg m.c.</strong> + kontynuacja <strong>metforminy</strong> przy nadwadze/otyłości.</li>
+                <li>Mieszanki ludzkie: 2×/d (<strong class="cloze-val">30–45 min</strong> przed śniadaniem i kolacją); mieszanki analogowe: bezpośrednio przed posiłkiem.</li>
+                <li>Samokontrola glukometrem: <strong class="cloze-val">2–8 pomiarów/d</strong> (przed posiłkiem i 2 h po nim — samo badanie na czczo NIE wystarcza!).</li>
+                <li>Systemy CGM w Polsce: przezskórne (<strong>Dexcom, Guardian, FreeStyle Libre, Glunovo</strong>) i podskórny (<strong>Eversense</strong>).</li>
+              </ul>
+            </div>
+
+            <!-- Wlew dożylny -->
+            <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2">
+              <div class="font-extrabold text-rose-600 dark:text-rose-400">🚨 Leczenie insuliną w infuzji dożylnej (pompa)</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200">
+                <li>Roztwór: insulina krótko działająca <strong class="cloze-val">1 j. / 1 ml</strong> 0,9% NaCl.</li>
+                <li>Kontrola glikemii <strong>co 1 godzinę</strong> (w DKA / HHS).</li>
+                <li>Przy glikemii &gt;300 mg/dl: spadek NIE szybszy niż <strong class="cloze-val">100 mg/dl na godzinę</strong> (ryzyko <strong>obrzęku mózgu</strong>!).</li>
+                <li>Przy glikemii <strong class="cloze-val">200–250 mg/dl</strong> → dołączyć <strong>5% roztwór glukozy</strong>.</li>
+                <li>Wlew insuliny + glukoza z K+: utrzymywać <strong class="cloze-val">100–180 mg/dl</strong>.</li>
+                <li>Spadek <strong class="cloze-val">&lt; 90 mg/dl</strong> → zatrzymać wlew na <strong class="cloze-val">15–30 min</strong> (t½ insuliny i.v. ≈ 15 min), potem wznowić z prędkością <strong>o połowę mniejszą</strong>.</li>
+                <li>Zamiana i.v. → s.c.: <strong>nakładka czasowa <span class="cloze-val">30–60 min</span></strong> (podać s.c. wcześniej, potem zatrzymać wlew i.v.).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Powikłania insulinoterapii & Zadania pielęgniarki -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+            <h3 class="font-extrabold text-amber-700 dark:text-amber-300">13.3.5. Powikłania insulinoterapii</h3>
+            <ul class="list-disc pl-4 space-y-1.5 text-slate-700 dark:text-slate-300">
+              <li><strong>Hipoglikemia (podstawowe!):</strong> alert &lt;70 mg/dl. Lekka → <strong class="cloze-val">10–20 g</strong> szybkich węglowodanów. Ciężka → <strong class="cloze-val">1–2 mg</strong> glukagonu i.v./s.c./i.m. (GlucaGen HypoKit) lub donosowy (Baqsimi). <em>Uwaga: glukagon może nie zadziałać po alkoholu lub długim/intensywnym wysiłku!</em></li>
+              <li><strong>Przyrost masy ciała:</strong> zbyt duże dawki hormonu anabolicznego pobudzającego łaknienie.</li>
+              <li><strong>Zmiany troficzne:</strong> brak rotacji miejsc → rzadko <strong>lipoatrofia</strong> (zanik), często <strong>hipertrofia</strong> (przerost i włóknienie tkanki podskórnej).</li>
+              <li><strong>Uczulenie (odczyn zapalny):</strong> wskazanie do zmiany preparatu.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-teal-600 dark:text-teal-400">Zadania pielęgniarki wobec chorego z cukrzycą</h3>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+              <li>Aktywny udział w terapii, nadzór nad przechowywaniem zapasu insuliny, przygotowanie i podawanie insuliny (w tym pompy infuzyjnej).</li>
+              <li>Edukacja i nadzór techniki wstrzyknięć, nauka obliczania dawek okołoposiłkowych i korekcyjnych, kontrola szacowania WW.</li>
+              <li>Nauka samokontroli i zasad zdrowego żywienia, monitorowanie ewaluacji wiedzy chorego, wsparcie zdrowotne.</li>
+              <li>Edukacja chorego i rodziny w zakresie przygotowania i podawania <strong>glukagonu</strong>.</li>
+              <li>Informowanie lekarza na bieżąco o stanie pacjenta i dokumentowanie działań.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 5: 13.4. BADANIA DIAGNOSTYCZNE -->
+      <!-- ================================================================== -->
+      <section id="sec-badania" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">13.4 • Diagnostyka</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">5. Badania diagnostyczne u chorych z cukrzycą</h2>
+          </div>
+          <button onclick="toggleSectionMastery(5)" id="btn-mastery-5" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">
+            ☐ Oznacz jako opanowane
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 text-xs font-bold">
+          <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Glikemia na czczo (osocze żylne)</span>
+          <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">Glikemia przygodna</span>
+          <span class="px-3 py-1.5 rounded-lg bg-teal-500/15 text-teal-700 dark:text-teal-300">OGTT</span>
+          <span class="px-3 py-1.5 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-300">Pełny dobowy profil glikemii</span>
+          <span class="px-3 py-1.5 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">HbA1c</span>
+          <span class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Raport AGP (z CGM)</span>
+        </div>
+
+        <!-- 3 karty badań -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <!-- OGTT -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 text-base">13.4.1. Test OGTT</div>
+            <p class="text-slate-600 dark:text-slate-300">Wyjściowe pobranie krwi żylnej → wypicie <strong class="cloze-val">75 g</strong> bezwodnej glukozy w <strong class="cloze-val">250–300 ml</strong> wody w <strong class="cloze-val">5 min</strong> → spoczynek w pozycji siedzącej → pobranie po <strong class="cloze-val">120 min</strong>.</p>
+            <p class="text-xs text-rose-600 dark:text-rose-400 font-semibold">Ciąża (24–28. tydz.): pobrania 0, 60 i 120 min!</p>
+            <div class="pt-1 border-t border-slate-200 dark:border-slate-700">
+              <div class="font-bold mb-1">Przygotowanie pacjenta:</div>
+              <ul class="list-disc pl-4 space-y-0.5 text-xs text-slate-600 dark:text-slate-400">
+                <li>Zgoda, na czczo <strong class="cloze-val">8–12 h</strong>, wypoczęty po przespanej nocy.</li>
+                <li>Stała dieta i aktywność przez min. <strong class="cloze-val">72 h</strong> przed testem (bez specjalnej diety).</li>
+                <li>Wywiad nt. leków hiperglikemizujących: <strong>GKS, tiazydy, β-adrenolityki</strong>.</li>
+              </ul>
+              <div class="font-bold mt-2">Po badaniu:</div>
+              <p class="text-xs text-slate-600 dark:text-slate-400">Zapewnić pacjentowi posiłek, odebrać i przekazać wynik lekarzowi.</p>
+            </div>
+          </div>
+
+          <!-- Dobowy profil -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="font-extrabold text-blue-600 dark:text-blue-400 text-base">13.4.2. Pełny dobowy profil glikemii</div>
+            <p class="text-slate-600 dark:text-slate-300">Kilkukrotny pomiar w ciągu doby określający dobowe wahania glikemii:</p>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+              <li>Rano na czczo</li>
+              <li>Przed każdym głównym posiłkiem</li>
+              <li><strong>120 minut po</strong> każdym głównym posiłku</li>
+              <li>Przed snem</li>
+              <li>O godzinie <strong class="cloze-val">24:00</strong></li>
+              <li>Około godziny <strong class="cloze-val">3:00</strong> w nocy</li>
+            </ul>
+            <div class="pt-1 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400">
+              <strong>Przygotowanie:</strong> poinformowanie, zgoda, przeszkolenie z glukometru lub laboratorium. Po badaniu brak specjalnych zaleceń.
+            </div>
+          </div>
+
+          <!-- HbA1c -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="font-extrabold text-indigo-600 dark:text-indigo-400 text-base">Hemoglobina glikowana (HbA1c)</div>
+            <p class="text-slate-600 dark:text-slate-300">Parametr wyrównania metabolicznego odzwierciedlający średnie glikemie z ostatnich <strong class="cloze-val">3 miesięcy</strong>.</p>
+            <div class="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/25 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+              Glikemie z ostatniego miesiąca odpowiadają aż w <span class="cloze-val font-extrabold">50%</span> za końcowy wynik HbA1c!
+            </div>
+            <div class="pt-1 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+              <p><strong>Częstość:</strong> pacjenci ze stabilnym przebiegiem i dobrym wyrównaniem → <strong class="cloze-val">1–2× w roku</strong>.</p>
+              <p><strong>Przygotowanie / po:</strong> zgoda i informacja; brak specjalnych zaleceń po badaniu.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 6: PYTANIA SPRAWDZAJĄCE Z ROZDZIAŁU -->
+      <!-- ================================================================== -->
+      <section id="sec-pytania" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">Sprawdź wiedzę z końca rozdziału</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">6. Pytania sprawdzające (6 otwartych z wzorcem)</h2>
+          </div>
+          <button onclick="toggleSectionMastery(6)" id="btn-mastery-6" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">
+            ☐ Oznacz jako opanowane
+          </button>
+        </div>
+
+        <div id="check-questions-container" class="space-y-3"></div>
+      </section>
+
+      <!-- STOPKA -->
+      <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pt-2 pb-10 no-print">
+        InternaNotatki • Rozdział 13: Cukrzyca • Gotowe do podpięcia pod bazę quizów (<a href="interna.html" class="text-teal-500 font-bold hover:underline">interna.html.html</a>)
+      </footer>
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 text-white border border-teal-500/60 text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-4"></div>
+
+<script>
+// ============================================================================
+// 1. DANE: 10 KOMPLETNYCH PLANÓW OPIEKI PIELĘGNIARSKIEJ (ICNP + NANDA)
+// ============================================================================
+const CARE_PLANS = [
+  {
+    num: 1,
+    tag: 'Adaptacja / Psychika',
+    color: 'blue',
+    title: 'Niepokój spowodowany diagnozą cukrzycy i koniecznością hospitalizacji',
+    icnp: 'Niepokój (100000477 DC), zaburzona akceptacja statusu zdrowotnego (10029480 DC)',
+    nanda: 'Niepokój',
+    goals: [
+      'Zapewnienie pacjentowi poczucia bezpieczeństwa',
+      'Ułatwienie adaptacji do warunków szpitalnych',
+      'Przygotowanie chorego do samoopieki'
+    ],
+    actions: [
+      'Wspieranie pacjenta od rozpoznania i hospitalizacji aż do wypisu, stworzenie atmosfery spokoju i życzliwości.',
+      'Zapoznanie z personelem, innymi pacjentami i topografią oddziału; budowanie zaufania kompetencją.',
+      'Informowanie na bieżąco o badaniach, zabiegach i postępach leczenia; mobilizowanie do współuczestnictwa.',
+      'Przekazanie wiedzy o chorobie, kontrola czynności samoopieki (glikemia, stopy), umożliwienie rozmowy z psychologiem i kontaktu z rodziną.',
+      'Podanie adresu stowarzyszenia chorych (grupa wsparcia) oraz wskazanie konieczności zapisania się do poradni diabetologicznej.'
+    ]
+  },
+  {
+    num: 2,
+    tag: 'Edukacja / Insulina',
+    color: 'teal',
+    title: 'Brak wiedzy na temat preparatów insuliny i nieumiejętność jej samodzielnego stosowania',
+    icnp: 'Brak wiedzy (10000837 DC), brak wiedzy o chorobie (10021994 DC)',
+    nanda: 'Gotowość do podnoszenia poziomu wiedzy',
+    goals: ['Przygotowanie pacjenta do samodzielnego podawania insuliny'],
+    actions: [
+      'Pokazanie wkładów z insuliną w celu ich wzrokowego różnicowania; omówienie budowy, działania i demonstracja obsługi pena.',
+      'Nadzorowanie chorego w trakcie posługiwania się penem, przygotowania i podania leku.',
+      'Omówienie zasad przechowywania insuliny oraz wyboru miejsc wstrzyknięć zależnie od rodzaju preparatu.',
+      'W przypadku fabrycznych mieszanek — zwrócenie uwagi na konieczność wymieszania bezpośrednio przed podaniem.',
+      'Demonstracja techniki wstrzyknięcia oraz wspólne obliczanie dawki insuliny okołoposiłkowej.'
+    ]
+  },
+  {
+    num: 3,
+    tag: 'Stan nagły • HIPO',
+    color: 'rose',
+    title: 'Ryzyko śpiączki hipoglikemicznej (zbyt duża dawka insuliny, brak posiłku, wysiłek, alkohol)',
+    icnp: 'Hipoglikemia (10027566 DC)',
+    nanda: 'Ryzyko wahań stężenia glukozy we krwi',
+    goals: [
+      'Wyrównanie stężenia glukozy we krwi',
+      'Zapobieganie hipoglikemii w przyszłości',
+      'Przygotowanie pacjenta i bliskich do wczesnego rozpoznawania i postępowania w hipoglikemii'
+    ],
+    actions: [
+      'Pomiar glikemii glukometrem w chwili niedocukrzenia oraz 15 minut po podaniu szybko wchłaniających się węglowodanów; pobranie krwi do badań lab. i obserwacja stanu ogólnego.',
+      'ALERT HIPOGLIKEMII (przytomny, 55–70 mg/dl): podać 200 ml płynu z cukrami prostymi (sok, mocno osłodzona herbata 3–4 łyżeczki cukru) lub glukozę w tabletkach/żelu.',
+      'CIĘŻKA HIPOGLIKEMIA (<55 mg/dl, wymaga pomocy innej osoby): wkłucie obwodowe i podanie 0,2 g/kg m.c. 20% glukozy do dużego naczynia (ostrożnie! poza żyłą ryzyko martwicy tkanek), następnie wlew 10% glukozy.',
+      'UTRATA PRZYTOMNOŚCI w DM1: 1 mg glukagonu s.c./i.m./i.v. lub 3 mg donosowo. Uwaga: po alkoholu oraz w DM2 podanie glukagonu wymaga hospitalizacji!',
+      'Informowanie lekarza, kontrola/modyfikacja dawek leków, dokumentacja, edukacja chorego i rodziny, zachęcanie do CGM.'
+    ]
+  },
+  {
+    num: 4,
+    tag: 'Stan nagły • DKA',
+    color: 'rose',
+    title: 'Uczucie senności z powodu kwasicy ketonowej i śpiączki cukrzycowej (ostry niedobór insuliny)',
+    icnp: 'Ostry kryzys zdrowotny (10029684 DC), hiperglikemia (10027550 DC)',
+    nanda: 'Ostre splątanie',
+    goals: [
+      'Przywrócenie prawidłowej równowagi kwasowo-zasadowej',
+      'Doprowadzenie do normoglikemii i wyrównanie gospodarki wodno-elektrolitowej',
+      'Edukacja w zakresie prewencji DKA i śpiączki'
+    ],
+    actions: [
+      'Monitorowanie glikemii co 1 godzinę od rozpoznania aż do wyrównania metabolicznego.',
+      'Założenie wkłucia obwodowego, przygotowanie i podawanie insuliny w pompie infuzyjnej oraz zleconych płynów.',
+      'Monitorowanie parametrów (kardiomonitor, pulsoksymetr), kontrola liczby i głębokości oddechów, pobranie badań laboratoryjnych.',
+      'Założenie cewnika do pęcherza moczowego, prowadzenie DZM i bilansu płynów.',
+      'Pielęgnacja suchej skóry (natłuszczanie obojętnymi kremami), założenie drabinek łóżkowych, informowanie lekarza, dokumentacja i późniejsza edukacja.'
+    ]
+  },
+  {
+    num: 5,
+    tag: 'Prewencja powikłań',
+    color: 'indigo',
+    title: 'Możliwość wystąpienia powikłań mikro- i makroangiopatii w wyniku zaburzeń metabolicznych',
+    icnp: 'Ryzyko zaburzenia procesu obwodowego układu nerwowo-naczyniowego (10015228 DC)',
+    nanda: 'Ryzyko nieefektywnej perfuzji tkanek obwodowych',
+    goals: ['Prewencja przewlekłych powikłań cukrzycy'],
+    actions: [
+      'Uświadomienie związku między hiperglikemią a powikłaniami; motywowanie do samokontroli, ustalenia harmonogramu dnia i redukcji nadwagi.',
+      'Nauka modyfikacji dawki insuliny; systematyczna kontrola RR.',
+      'Harmonogram badań kontrolnych: DNO OKA (w momencie rozpoznania, po 5 latach corocznie przez 2 lata, przy braku zmian co 2 lata); NEFROPATIA (badanie ogólne moczu + albuminuria 1×/rok); SERCE (EKG i echokardiografia 1×/rok).'
+    ]
+  },
+  {
+    num: 6,
+    tag: 'Retinopatia',
+    color: 'amber',
+    title: 'Trudności w samodzielnym funkcjonowaniu z powodu zaburzeń widzenia (retinopatia cukrzycowa)',
+    icnp: 'Zaburzone widzenie (10022748 DC)',
+    nanda: 'Zaburzona percepcja zmysłowa',
+    goals: [
+      'Przygotowanie pacjenta do samodzielnego funkcjonowania',
+      'Zapobieganie pogłębianiu się zmian w narządzie wzroku'
+    ],
+    actions: [
+      'Edukacja w zakresie retinopatii i zasad jej leczenia.',
+      'Motywowanie do wyrównania metabolicznego — normalizacja glikemii oraz ciśnienia tętniczego.',
+      'Zalecenie systematycznych kontroli okulistycznych.',
+      'Omówienie sposobów adaptacji mieszkania ułatwiających samodzielność.'
+    ]
+  },
+  {
+    num: 7,
+    tag: 'Nefropatia',
+    color: 'blue',
+    title: 'Ryzyko zaburzeń wodno-elektrolitowych i obrzęków obwodowych (nefropatia cukrzycowa)',
+    icnp: 'Zaburzone oddawanie moczu (10021790 DC)',
+    nanda: 'Ryzyko zaburzeń zrównoważonego bilansu płynów',
+    goals: [
+      'Eliminowanie obrzęków',
+      'Niedopuszczenie do cukrzycowej niewydolności nerek'
+    ],
+    actions: [
+      'Dążenie do normoglikemii; obserwacja i pomiar obrzęków, zmniejszonej diurezy i przyrostu masy ciała.',
+      'Prowadzenie dobowej zbiórki moczu (DZM) i bilansu płynów.',
+      'Pobranie moczu na albuminurię (1×/rok) oraz krwi na kreatyninę w celu obliczenia GFR (min. 1×/rok).',
+      'Kontrola RR podczas każdej wizyty + edukacja z samokontroli RR; dieta z ograniczeniem białka i soli.'
+    ]
+  },
+  {
+    num: 8,
+    tag: 'Neuropatia',
+    color: 'indigo',
+    title: 'Bóle kończyn dolnych i zaburzenia czucia spowodowane neuropatią cukrzycową',
+    icnp: 'Ból neurogenny (10013125 DC)',
+    nanda: 'Ból przewlekły',
+    goals: ['Niedopuszczenie do pogłębiania się zmian neuropatycznych'],
+    actions: [
+      'Edukacja i motywowanie: regularne oglądanie stóp, optymalne wyrównanie cukrzycy, zakaz palenia tytoniu i picia alkoholu.',
+      'Udział w farmakoterapii (przestrzeganie godzin i dawek leków przeciwbólowych).',
+      'Prawidłowa higiena stóp i unikanie samouszkodzeń: ZAKAZ chodzenia boso, używania ostrych narzędzi, termoforu, zanurzania stóp w gorącej wodzie bez sprawdzenia temperatury.',
+      'Wskazanie konieczności kontroli u specjalisty.'
+    ]
+  },
+  {
+    num: 9,
+    tag: 'Stopa cukrzycowa',
+    color: 'amber',
+    title: 'Zespół stopy cukrzycowej (uraz, neuropatia, niedokrwienie, infekcja)',
+    icnp: 'Owrzodzenie cukrzycowe (10042181 DC), rana cukrzycowa (10029785 DC)',
+    nanda: 'Ryzyko obwodowej dysfunkcji nerwowo-naczyniowej; upośledzenie integralności tkanek',
+    goals: ['Zapobieganie progresji zmian w obrębie stóp oraz wygojenie istniejących owrzodzeń'],
+    actions: [
+      'Wyrównanie metaboliczne i bezwzględny zakaz palenia papierosów.',
+      'Codzienna toaleta i kontrola stóp: łagodne mydło, dokładne opłukanie i osuszenie przestrzeni między palcami (można talk), krem nawilżający przy suchości.',
+      'Unikanie obcisłych ściągaczy w skarpetach, niezakładanie nogi na nogę, codzienna aktywność (spacery, marsze).',
+      'Dobór obuwia: ze skóry, luźne, szerokie w noskach i z szerokim obcasem, przewiewne latem, ciepłe zimą.',
+      'Przy istniejącym owrzodzeniu: leczenie zgodnie z procedurą oraz odciążanie chorej stopy.'
+    ]
+  },
+  {
+    num: 10,
+    tag: 'Krążenie / Otyłość / Dieta',
+    color: 'emerald',
+    title: 'Ograniczenie wydolności fizycznej z powodu chorób układu krążenia oraz nadwagi/otyłości',
+    icnp: 'Zaburzona zdolność przemieszczania się (10001005 DC), nadwaga (10027300 DC), otyłość (10013457 F)',
+    nanda: 'Nietolerancja aktywności',
+    goals: [
+      'Poprawa sprawności fizycznej',
+      'Profilaktyka dalszych powikłań sercowo-naczyniowych',
+      'Redukcja masy ciała'
+    ],
+    actions: [
+      'Kontrola glikemii, tętna, RR (dzienniczek), lipidogramu, masy ciała, BMI i obwodu brzucha na wysokości pępka; niepalenie i ograniczenie alkoholu.',
+      'Dieta niskotłuszczowa z ograniczeniem soli (NaCl ≤ 5 g/dobę), eliminacja cukrów prostych i tłuszczów zwierzęcych.',
+      '5 posiłków dziennie (3 główne + 2 przekąski) o stałych porach i kaloryczności; ostatni posiłek najpóźniej o 19:00.',
+      'Produkty o indeksie glikemicznym IG < 50%, dużo włókien roślinnych (warzywa).',
+      'Obróbka: unikanie smażenia/pieczenia w głębokim tłuszczu; makaron, ryż, kasza, ziemniaki gotowane al dente (nierozgotowane); zwiększenie aktywności fizycznej.'
+    ]
+  }
+];
+
+// ============================================================================
+// 2. DANE: 6 PYTAŃ SPRAWDZAJĄCYCH Z KOŃCA ROZDZIAŁU (Z WZORCAMI ODPOWIEDZI)
+// ============================================================================
+const CHECK_QUESTIONS = [
+  {
+    q: '1. Rozpoznaj problemy pielęgnacyjne u chorego na cukrzycę typu 1 i zaplanuj opiekę pielęgniarską.',
+    a: 'Kluczowe problemy: niepokój po rozpoznaniu i hospitalizacji, brak wiedzy nt. insuliny i obsługi pena/pompy, ryzyko śpiączki hipoglikemicznej oraz kwasicy ketonowej (DKA), a długofalowo ryzyko powikłań mikro- i makroangiopatii. Opieka obejmuje wsparcie psychiczne, naukę intensywnej czynnościowej insulinoterapii (WW, przeliczniki, rotacja wkłuć ≥2 cm, przechowywanie 2–8°C / 4 tyg.), naukę samokontroli (glukometr/CGM), postępowanie w hipo- i hiperglikemii oraz edukację rodziny (glukagon).'
+  },
+  {
+    q: '2. Zaplanuj działania w celu przygotowania pacjenta z cukrzycą typu 2 do samoopieki.',
+    a: 'Edukacja stopniowa (indywidualna + grupowa, min. 5 h na diecie/lekach doustnych, ~9 h na insulinie). Obejmuje: dietę (5 posiłków, ostatni ≤19:00, IG <50%, al dente, NaCl ≤5 g/d, ograniczenie cukrów prostych i tłuszczów zwierzęcych), kontrolę masy ciała (BMI, obwód brzucha), regularny wysiłek fizyczny, samokontrolę glikemii (przed i 2 h po posiłkach) i RR w dzienniczku, pielęgnację stóp, zakaz palenia oraz wczesną informację o możliwej potrzebie insulinoterapii w przyszłości.'
+  },
+  {
+    q: '3. Omów zadania pielęgniarki w leczeniu insuliną.',
+    a: 'Nadzór nad przechowywaniem (2–8°C, nie zamrażać, otwarta 4 tyg.), przygotowywanie i podawanie insuliny (s.c. oraz wlew i.v. 1 j./1 ml NaCl w pompie), nauka i nadzór techniki wstrzyknięć (mieszanie zawiesin, drożność 2–4 j., miejsca wkłuć, fałd przy igłach >5 mm, 5 s pod skórą, rotacja ≥2 cm), nauka liczenia WW i dawek okołoposiłkowych/korekcyjnych, edukacja chorego i rodziny nt. glukagonu, stała ewaluacja wiedzy, informowanie lekarza i dokumentowanie działań.'
+  },
+  {
+    q: '4. Rozpoznaj problemy pielęgnacyjne u chorego na cukrzycę w stanach zagrożenia życia.',
+    a: '1) Hipoglikemia (<70 mg/dl; ciężka <55 mg/dl): szybki pomiar + powtórka po 15 min; u przytomnego 10–20 g cukrów prostych; w ciężkiej wkłucie i 0,2 g/kg m.c. 20% glukozy i.v. (ostrożnie — martwica poza żyłą!) + 10% glukoza; przy utracie przytomności w DM1 glukagon 1 mg s.c./i.m./i.v. lub 3 mg donosowo (alkohol/DM2 → szpital).\n2) Kwasica ketonowa / śpiączka (DKA): glikemia co 1 h, pompa z insuliną (spadek ≤100 mg/dl/h — ryzyko obrzęku mózgu; przy 200–250 mg/dl dołączyć 5% glukozę), płynoterapia, kardiomonitor, pulsoksymetr, cewnik, DZM i bilans płynów, kontrola oddechu Kussmaula, pielęgnacja skóry i drabinki.'
+  },
+  {
+    q: '5. Omów działania profilaktyczne powikłań w cukrzycy.',
+    a: 'Utrzymanie normoglikemii, prawidłowego RR i lipidogramu, redukcja masy ciała, niepalenie, ruch i dieta. Systematyczne badania: dno oka (przy rozpoznaniu, po 5 latach corocznie przez 2 lata, bez zmian co 2 lata), mocz ogólny + albuminuria i kreatynina/GFR (1×/rok), EKG i echo (1×/rok). Profilaktyka stopy cukrzycowej: codzienne oglądanie i mycie łagodnym mydłem, dokładne suszenie między palcami, odpowiednie skórzane luźne obuwie, zakaz chodzenia boso, używania ostrych narzędzi i termoforów.'
+  },
+  {
+    q: '6. Omów zasady edukacji pacjenta z cukrzycą.',
+    a: 'Edukacja to 1 z 4 równorzędnych filarów terapii — musi być ciągła, praktyczna, zaplanowana, prowadzona przez zespół (min. lekarz + pielęgniarka edukator) indywidualnie i grupowo, z udziałem rodziny. Dostosowana do fazy akceptacji choroby (najlepsza: faza akceptacji), z pozytywną motywacją i prostym językiem (pacjent zapamiętuje tylko 10–15%!). Czas wg DESG: wstępna ≥5 h (doustne) lub ~9 h (insulina), roczna 5–9 h (DM2) / 7–14 h (DM1), w tym 8 zaleceń DESG.'
+  }
+];
+
+// ============================================================================
+// 3. STAN APLIKACJI (THEME, MASTERY, CLOZE)
+// ============================================================================
+const NOTE_STORAGE = 'interna_notatki_cukrzyca_v1';
+let noteState = {
+  theme: 'dark',
+  mastered: [], // numery sekcji 1..6
+  cloze: false
+};
+
+function loadNoteState() {
+  try {
+    const saved = localStorage.getItem(NOTE_STORAGE);
+    if (saved) noteState = { ...noteState, ...JSON.parse(saved) };
+  } catch (e) {}
+  applyTheme();
+  applyMasteryUI();
+  applyClozeUI();
+}
+
+function saveNoteState() {
+  try { localStorage.setItem(NOTE_STORAGE, JSON.stringify(noteState)); } catch (e) {}
+}
+
+function applyTheme() {
+  const html = document.documentElement;
+  if (noteState.theme === 'dark') {
+    html.classList.add('dark');
+    document.getElementById('theme-btn').textContent = '☀️';
+  } else {
+    html.classList.remove('dark');
+    document.getElementById('theme-btn').textContent = '🌙';
+  }
+}
+
+function toggleTheme() {
+  noteState.theme = noteState.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveNoteState();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('opacity-0', 'translate-y-4');
+  el.classList.add('opacity-100', 'translate-y-0');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => {
+    el.classList.add('opacity-0', 'translate-y-4');
+    el.classList.remove('opacity-100', 'translate-y-0');
+  }, 2400);
+}
+
+// ============================================================================
+// 4. RENDEROWANIE PLANÓW OPIEKI I PYTAŃ SPRAWDZAJĄCYCH
+// ============================================================================
+function renderCarePlans() {
+  const badgeColors = {
+    blue: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
+    teal: 'bg-teal-500/15 text-teal-600 dark:text-teal-400',
+    rose: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+    indigo: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+    amber: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+    emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+  };
+
+  document.getElementById('care-plans-container').innerHTML = CARE_PLANS.map(p => `
+    <details class="care-plan-item group rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0f172a] overflow-hidden print-break-avoid">
+      <summary class="list-none cursor-pointer p-4 flex items-center justify-between gap-3 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+        <div class="flex items-start sm:items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 font-extrabold text-xs flex items-center justify-center shrink-0">${p.num}</span>
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider mb-1 ${badgeColors[p.color]}">${p.tag}</span>
+            <div class="font-bold text-sm sm:text-base leading-snug">${p.title}</div>
+          </div>
+        </div>
+        <span class="text-slate-400 group-open:rotate-180 transition-transform text-sm shrink-0">▼</span>
+      </summary>
+      <div class="px-4 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-xl bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700/70">
+            <span class="text-[10px] font-extrabold uppercase text-teal-600 dark:text-teal-400 block">Diagnoza ICNP®</span>
+            <span class="font-medium">${p.icnp}</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700/70">
+            <span class="text-[10px] font-extrabold uppercase text-indigo-600 dark:text-indigo-400 block">Diagnoza NANDA</span>
+            <span class="font-medium">${p.nanda}</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="font-extrabold text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">🎯 Cele opieki:</div>
+          <ul class="list-disc pl-5 space-y-0.5 text-slate-700 dark:text-slate-300">
+            ${p.goals.map(g => `<li>${g}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div>
+          <div class="font-extrabold text-xs uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">🩺 Działania pielęgniarskie:</div>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700 dark:text-slate-300 leading-relaxed">
+            ${p.actions.map(a => `<li>${a}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </details>
+  `).join('');
+}
+
+function toggleAllPlans(open) {
+  document.querySelectorAll('.care-plan-item').forEach(d => d.open = open);
+}
+
+function renderCheckQuestions() {
+  document.getElementById('check-questions-container').innerHTML = CHECK_QUESTIONS.map((item, idx) => `
+    <details class="group rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0f172a] overflow-hidden print-break-avoid">
+      <summary class="list-none cursor-pointer p-4 flex items-center justify-between gap-3 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+        <span class="font-bold text-sm sm:text-base">${item.q}</span>
+        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/15 text-teal-600 dark:text-teal-400 shrink-0 group-open:hidden">Pokaż odpowiedź</span>
+        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0 hidden group-open:inline">Ukryj</span>
+      </summary>
+      <div class="px-4 pb-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line bg-teal-500/5">
+        ${item.a}
+      </div>
+    </details>
+  `).join('');
+}
+
+// ============================================================================
+// 5. TRYB ZAKRYWANIA LICZB (ACTIVE RECALL)
+// ============================================================================
+function toggleClozeMode() {
+  noteState.cloze = !noteState.cloze;
+  saveNoteState();
+  applyClozeUI();
+  showToast(noteState.cloze ? 'Liczby zakryte! Kliknij dowolną wartość, aby ją odsłonić.' : 'Wszystkie liczby widoczne.');
+}
+
+function applyClozeUI() {
+  const btn = document.getElementById('cloze-btn');
+  const lbl = document.getElementById('cloze-label');
+  const vals = document.querySelectorAll('.cloze-val');
+
+  if (noteState.cloze) {
+    lbl.textContent = 'Pokaż liczby';
+    btn.classList.add('border-teal-500', 'text-teal-600', 'dark:text-teal-400');
+    vals.forEach(el => {
+      el.classList.add('blur-cloze');
+      el.classList.remove('revealed');
+    });
+  } else {
+    lbl.textContent = 'Zakryj liczby';
+    btn.classList.remove('border-teal-500', 'text-teal-600', 'dark:text-teal-400');
+    vals.forEach(el => {
+      el.classList.remove('blur-cloze', 'revealed');
+    });
+  }
+}
+
+// Kliknięcie zakrytej wartości na stałe ją odkrywa w danej sesji
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('.blur-cloze');
+  if (target) target.classList.toggle('revealed');
+});
+
+// ============================================================================
+// 6. ODHACZANIE OPANOWANYCH SEKCJI
+// ============================================================================
+function toggleSectionMastery(secNum) {
+  if (noteState.mastered.includes(secNum)) {
+    noteState.mastered = noteState.mastered.filter(n => n !== secNum);
+  } else {
+    noteState.mastered.push(secNum);
+    showToast(`Sekcja ${secNum} oznaczona jako opanowana ✓`);
+  }
+  saveNoteState();
+  applyMasteryUI();
+}
+
+function applyMasteryUI() {
+  const total = 6;
+  const done = noteState.mastered.length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('mastery-text').textContent = `${done} / ${total}`;
+  document.getElementById('mastery-bar').style.width = `${pct}%`;
+
+  for (let i = 1; i <= total; i++) {
+    const isDone = noteState.mastered.includes(i);
+    const btn = document.getElementById('btn-mastery-' + i);
+    const check = document.getElementById('toc-check-' + i);
+    if (check) check.classList.toggle('hidden', !isDone);
+    if (btn) {
+      if (isDone) {
+        btn.textContent = '✓ Opanowane';
+        btn.className = 'no-print px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 transition';
+      } else {
+        btn.textContent = i === 2 ? '☐ Oznacz' : '☐ Oznacz jako opanowane';
+        btn.className = 'no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition';
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 7. WYSZUKIWARKA NA ŻYWO + PASEK POSTĘPU PRZEWIJANIA
+// ============================================================================
+function filterNotes() {
+  const input = document.getElementById('note-search');
+  const q = input.value.trim().toLowerCase();
+  const clearBtn = document.getElementById('clear-search');
+  const status = document.getElementById('search-status');
+  const blocks = document.querySelectorAll('.searchable-block');
+
+  clearBtn.classList.toggle('hidden', !q);
+
+  if (!q) {
+    blocks.forEach(b => b.classList.remove('hidden'));
+    document.querySelectorAll('.care-plan-item').forEach(d => d.classList.remove('hidden'));
+    status.classList.add('hidden');
+    return;
+  }
+
+  let matchedBlocks = 0;
+  blocks.forEach(b => {
+    const match = b.textContent.toLowerCase().includes(q);
+    b.classList.toggle('hidden', !match);
+    if (match) matchedBlocks++;
+  });
+
+  // Dodatkowo otwórz pasujące plany opieki, żeby od razu było widać wynik
+  document.querySelectorAll('.care-plan-item').forEach(d => {
+    const m = d.textContent.toLowerCase().includes(q);
+    d.classList.toggle('hidden', !m);
+    if (m) d.open = true;
+  });
+
+  status.classList.remove('hidden');
+  status.textContent = matchedBlocks > 0
+    ? `Znaleziono dopasowania w ${matchedBlocks} sekcjach.`
+    : 'Brak wyników dla podanej frazy.';
+}
+
+function clearSearch() {
+  document.getElementById('note-search').value = '';
+  filterNotes();
+}
+
+window.addEventListener('scroll', () => {
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docH > 0 ? Math.min(100, Math.round((window.scrollY / docH) * 100)) : 0;
+  document.getElementById('read-progress').style.width = pct + '%';
+});
+
+// ============================================================================
+// START
+// ============================================================================
+renderCarePlans();
+renderCheckQuestions();
+loadNoteState();
+</script>
+</body>
+</html>

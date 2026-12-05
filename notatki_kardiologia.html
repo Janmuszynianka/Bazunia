@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notatki: Kardiologia — InternaQuiz Pro</title>
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Konfiguracja Tailwind: tryb ciemny na klasie oraz font Inter
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Płynne przewijanie, offset dla nagłówka, aktywne zakrywanie liczb i style druku */
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 88px; }
+    .blur-cloze { filter: blur(6px); user-select: none; transition: filter 0.2s ease; cursor: pointer; }
+    .blur-cloze:hover, .blur-cloze.revealed { filter: blur(0); user-select: auto; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-break-avoid { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+  <!-- Pasek postępu czytania -->
+  <div class="fixed top-0 left-0 right-0 h-1 z-50 bg-slate-200/50 dark:bg-slate-800/60 no-print">
+    <div id="read-progress" class="h-full bg-gradient-to-r from-rose-500 to-teal-400 transition-all duration-150" style="width: 0%;"></div>
+  </div>
+
+  <!-- GÓRNY PASEK NAWIGACJI -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#0b1120]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-[64px] py-2 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & tytuł -->
+      <div class="flex items-center gap-3">
+        <a href="interna.html" title="Powrót do bazy pytań" class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-teal-500 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-rose-500/20 hover:brightness-110 transition">
+          ♥
+        </a>
+        <div>
+          <div class="font-extrabold text-base sm:text-lg tracking-tight leading-tight">
+            Interna<span class="text-teal-500">Notatki</span> <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 align-middle ml-1">Rozdział 6</span>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Choroby układu krążenia (Kardiologia)</div>
+        </div>
+      </div>
+
+      <!-- Przyciski akcji -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="cloze-btn" onclick="toggleClozeMode()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition flex items-center gap-1.5" title="Zakryj kluczowe liczby i klikaj, aby sprawdzać pamięć">
+          <span>🧠</span>
+          <span id="cloze-label">Zakryj liczby</span>
+        </button>
+
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden sm:inline-flex items-center gap-1.5" title="Drukuj lub zapisz jako PDF">
+          <span>🖨️</span>
+          <span>PDF</span>
+        </button>
+
+        <a href="notatki_cukrzyca.html" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden lg:inline-flex items-center gap-1.5">
+          <span>📘</span>
+          <span>Cukrzyca</span>
+        </a>
+
+        <a href="notatki_endokryny.html" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden lg:inline-flex items-center gap-1.5">
+          <span>🧬</span>
+          <span>Endokryny</span>
+        </a>
+
+        <a href="interna.html" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-teal-500 to-sky-600 text-white shadow-md shadow-teal-500/20 hover:brightness-110 transition inline-flex items-center gap-1.5">
+          <span>📝</span>
+          <span>Quiz</span>
+        </a>
+
+        <button id="theme-btn" onclick="toggleTheme()" class="w-9 h-9 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center hover:border-teal-500 transition text-base" title="Zmień motyw jasny/ciemny">
+          ☀️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GŁÓWNY KONTENER -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEWY SIDEBAR: SZUKAJ + POSTĘP + SPIS TREŚCI -->
+    <aside class="lg:col-span-3 lg:sticky lg:top-24 space-y-4 no-print">
+      <!-- Wyszukiwarka na żywo -->
+      <div class="bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <label for="note-search" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Szukaj w notatkach</label>
+        <div class="relative">
+          <input id="note-search" type="text" oninput="filterNotes()" placeholder="np. NYHA, Valsalva, 60 cm, TEE, NTG..." class="w-full rounded-xl bg-slate-100 dark:bg-[#0f172a] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 transition" />
+          <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-rose-400 px-1.5 py-0.5">✕</button>
+        </div>
+        <div id="search-status" class="text-xs text-slate-500 dark:text-slate-400 mt-2 hidden"></div>
+      </div>
+
+      <!-- Postęp opanowania rozdziału -->
+      <div class="bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Opanowane działy</span>
+          <span id="mastery-text" class="text-xs font-extrabold text-teal-600 dark:text-teal-400">0 / 7</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="mastery-bar" class="h-full bg-gradient-to-r from-rose-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Odhaczaj przerobione działy — postęp zapisuje się w przeglądarce.</p>
+      </div>
+
+      <!-- Spis treści -->
+      <nav class="bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2.5 py-1.5">Spis treści</div>
+        <ul class="space-y-1 text-sm font-semibold">
+          <li><a href="#sec-numbers" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>⚡ Ściąga liczb & norm</span><span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400">TOP</span></a></li>
+          <li><a href="#sec-nt" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>1. Nadciśnienie (6.1)</span><span id="toc-check-1" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-arytmie" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>2. Zaburzenia rytmu (6.2)</span><span id="toc-check-2" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-chns" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>3. ChNS i Zawał (6.3)</span><span id="toc-check-3" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-wady" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>4. Kardiomiopatie & Wady</span><span id="toc-check-4" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-ns" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>5. Niewydolność serca (6.6)</span><span id="toc-check-5" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-badania" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>6. Edukacja & Badania</span><span id="toc-check-6" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-pytania" class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>7. Pytania sprawdzające</span><span id="toc-check-7" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- PRAWA KOLUMNA: TREŚĆ NOTATEK -->
+    <main class="lg:col-span-9 space-y-8">
+
+      <!-- HERO -->
+      <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-rose-600/15 via-teal-600/10 to-blue-600/10 border border-rose-500/30 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-rose-500/20 text-rose-700 dark:text-rose-300">Pielęgniarstwo Internistyczne</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Rozdział 6</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">23 plany opieki ICNP/NANDA</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Opieka pielęgniarska nad osobami z chorobami układu krążenia</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
+          Kompletne opracowanie rozdziału: D. Kaszuba, A. Błaszczak — nadciśnienie tętnicze, zaburzenia rytmu, choroba niedokrwienna i OZW, kardiomiopatie, wady serca, niewydolność serca oraz Holter, ECHO/TEE i koronarografia.
+        </p>
+
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="rounded-xl bg-white/80 dark:bg-[#111a2e]/80 border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">❤️ Cel 1</div>
+            Problemy pielęgnacyjne, cele i interwencje (ICNP®/NANDA) w chorobach kardiologicznych.
+          </div>
+          <div class="rounded-xl bg-white/80 dark:bg-[#111a2e]/80 border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 mb-1">🩺 Cel 2</div>
+            Opieka przed i po badaniach: EKG, Holter 24 h, ABPM, ECHO przezklatkowe/TEE i koronarografia.
+          </div>
+          <div class="rounded-xl bg-white/80 dark:bg-[#111a2e]/80 border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="font-extrabold text-blue-600 dark:text-blue-400 mb-1">🥗 Cel 3</div>
+            Edukacja wg ESC/PTNT: styl życia, dieta (NaCl, potas, płyny), leki i życie ze stymulatorem.
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 0: ŚCIĄGA LICZBOWA NA EGZAMIN -->
+      <!-- ================================================================== -->
+      <section id="sec-numbers" class="searchable-block bg-white dark:bg-[#152038] border border-amber-500/40 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400">MUST-KNOW NA KOLOSA</span>
+            <h2 class="text-xl font-extrabold mt-1">⚡ Szybka ściąga liczb, norm i odległości w kardiologii</h2>
+          </div>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Kliknij „🧠 Zakryj liczby” na górze, aby trenować pamięć!</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Rozpoznanie i cele NT (PTNT/ESC)</div>
+            <div class="font-extrabold text-rose-600 dark:text-rose-400 text-base mt-0.5">NT: <span class="cloze-val">≥140 / ≥90 mm Hg</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">&lt;65 r.ż.: <span class="cloze-val font-bold">&lt;130/80</span> • &gt;65: <span class="cloze-val font-bold">&lt;140/80</span> (≥130/70) • &gt;80: <span class="cloze-val font-bold">&lt;150</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Domowy pomiar RR & Styl życia</div>
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 text-base mt-0.5">Bez kawy <span class="cloze-val">30 min</span> • spoczynek <span class="cloze-val">3–5 min</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ruch <span class="cloze-val font-bold">≥30 min</span> (<span class="cloze-val font-bold">5–7 d/tydz.</span>) • BMI <span class="cloze-val font-bold">&lt;25</span> • sól <span class="cloze-val font-bold">≤5 g</span> (<span class="cloze-val font-bold">2 g Na</span>)</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Stymulator serca — bezpieczne odległości</div>
+            <div class="font-extrabold text-indigo-600 dark:text-indigo-400 text-base mt-0.5">Indukcja: <span class="cloze-val">60 cm</span> • Telefon: <span class="cloze-val">15 cm</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Narzędzia: <span class="cloze-val font-bold">15 cm</span> • telefon przy przeciwnym uchu!</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Dławica, NTG i OZW</div>
+            <div class="font-extrabold text-rose-600 dark:text-rose-400 text-base mt-0.5">NTG działa <span class="cloze-val">1–3 min</span> • ZRM po <span class="cloze-val">5 min</span>!</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Zawał: pomiary co <span class="cloze-val font-bold">15 min</span> (potem ≤<span class="cloze-val font-bold">2 h</span>) • O2 przy <span class="cloze-val font-bold">SaO2 &lt;90%</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Prewencja wtórna ChNS & Palenie</div>
+            <div class="font-extrabold text-emerald-600 dark:text-emerald-400 text-base mt-0.5">Bez tytoniu = <span class="cloze-val">−50%</span> ryzyka nawrotu</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cholesterol całk. <span class="cloze-val font-bold">&lt;4,5</span> • LDL <span class="cloze-val font-bold">&lt;2,5 mmol/l</span> (wg tekstu)</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Niewydolność serca — tlen, płyny, sód</div>
+            <div class="font-extrabold text-blue-600 dark:text-blue-400 text-base mt-0.5">Obrzęk płuc: O2 <span class="cloze-val">6–10 l/min</span> (PNS: <span class="cloze-val">2–3 l/min</span>)</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Płyny <span class="cloze-val font-bold">1,5–2 l</span> (zaostrzenie <span class="cloze-val font-bold">1–1,5 l</span>) • Na <span class="cloze-val font-bold">2–3 g/d</span> • K <span class="cloze-val font-bold">50–90 mmol/d</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Alarm w przewlekłej niewydolności serca</div>
+            <div class="font-extrabold text-amber-600 dark:text-amber-400 text-base mt-0.5">Wzrost masy o <span class="cloze-val">1–2 kg w 2 dni</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Oznacza retencję płynów — pilny kontakt z lekarzem/poradnią!</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Echo przezprzełykowe (TEE)</div>
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 text-base mt-0.5">Na czczo <span class="cloze-val">≥6 h</span> • po badaniu <span class="cloze-val">~1,5 h</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Znieczulenie gardła: <span class="cloze-val font-bold">10% lidokaina</span> w aerozolu</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Koronarografia (promieniowa / udowa)</div>
+            <div class="font-extrabold text-indigo-600 dark:text-indigo-400 text-base mt-0.5">Na czczo <span class="cloze-val">6–8 h</span> • opaska zdejm. po <span class="cloze-val">3 h</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Promieniowa: zwalniać ucisk co <span class="cloze-val font-bold">1 h</span> • Udowa: płasko, prosta noga</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 1: 6.1. NADCIŚNIENIE TĘTNICZE -->
+      <!-- ================================================================== -->
+      <section id="sec-nt" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">6.1 • Hipertensjologia</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">1. Nadciśnienie tętnicze (NT)</h2>
+          </div>
+          <button onclick="toggleSectionMastery(1)" id="btn-mastery-1" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <!-- Obraz kliniczny -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-base text-rose-600 dark:text-rose-400">Definicja, przyczyny i powikłania</h3>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Rozpoznanie (PTNT):</strong> średnia z min. 2 pomiarów na min. 2 różnych wizytach <strong class="cloze-val">≥140 mm Hg</strong> (SBP) i/lub <strong class="cloze-val">≥90 mm Hg</strong> (DBP).</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Pierwotne</strong> (genetyka, RAA, układ współczulny, sól, otyłość, mały ruch, stres) — zwykle bezobjawowe (czasem bóle głowy, nudności, wymioty, nerwowość, bezsenność).</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Wtórne</strong> (mały odsetek): choroby miąższowe nerek, zwężenie tętnic nerkowych, guz chromochłonny, hiperaldosteronizm pierwotny, zwężenie cieśni aorty.</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Następstwa:</strong> miażdżyca, udar (niedokrwienny/krwotoczny), przerost lewej komory, zawał serca, niewydolność serca i/lub nerek.</p>
+          </div>
+
+          <!-- Tabela 6.1 -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            <div class="font-extrabold text-xs uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-2">Tabela 6.1. Klasyfikacja ciśnienia (ESH 2023 / ESC 2018)</div>
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+                  <th class="py-1.5 pr-2">Kategoria</th>
+                  <th class="py-1.5 px-2">Skurczowe</th>
+                  <th class="py-1.5 pl-2">Rozkurczowe</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr><td class="py-1.5 font-semibold text-emerald-600 dark:text-emerald-400">Optymalne</td><td class="px-2 cloze-val">&lt; 120</td><td class="pl-2 cloze-val">&lt; 80</td></tr>
+                <tr><td class="py-1.5 font-semibold text-teal-600 dark:text-teal-400">Prawidłowe</td><td class="px-2 cloze-val">120–129</td><td class="pl-2 cloze-val">80–84</td></tr>
+                <tr><td class="py-1.5 font-semibold text-blue-600 dark:text-blue-400">Wysokie prawidłowe</td><td class="px-2 cloze-val">130–139</td><td class="pl-2 cloze-val">85–89</td></tr>
+                <tr><td class="py-1.5 font-semibold text-amber-600 dark:text-amber-400">NT I stopnia (łagodne)</td><td class="px-2 cloze-val">140–159</td><td class="pl-2 cloze-val">90–99</td></tr>
+                <tr><td class="py-1.5 font-semibold text-orange-600 dark:text-orange-400">NT II stopnia (umiarkowane)</td><td class="px-2 cloze-val">160–179</td><td class="pl-2 cloze-val">100–109</td></tr>
+                <tr><td class="py-1.5 font-semibold text-rose-600 dark:text-rose-400">NT III stopnia (ciężkie)</td><td class="px-2 cloze-val">≥ 180</td><td class="pl-2 cloze-val">≥ 110</td></tr>
+                <tr><td class="py-1.5 font-semibold text-indigo-600 dark:text-indigo-400">Izolowane NT skurczowe</td><td class="px-2 cloze-val">≥ 140</td><td class="pl-2 cloze-val">&lt; 90</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5 grup leków + cele + zasady pomiarów -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-teal-500/5 border border-teal-500/25 space-y-1.5">
+            <div class="font-extrabold text-teal-600 dark:text-teal-400">5 głównych grup leków hipotensyjnych & Cele RR</div>
+            <p class="text-slate-700 dark:text-slate-300"><strong>5 grup:</strong> 1) diuretyki tiazydowe, 2) β-adrenolityki, 3) antagoniści wapnia, 4) inhibitory ACE, 5) sartany (blokery receptora AT1).</p>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700 dark:text-slate-300">
+              <li>Młodsi (<strong>&lt;65 r.ż.</strong>): cel <strong class="cloze-val">&lt;130/80 mm Hg</strong></li>
+              <li>Podeszły wiek (<strong>&gt;65 r.ż.</strong>): <strong class="cloze-val">&lt;140/80 mm Hg</strong> (ale nie mniej niż <strong class="cloze-val">130/70 mm Hg</strong>)</li>
+              <li>Po <strong>80 r.ż.</strong>: ostrożnie SBP <strong class="cloze-val">&lt;150 mm Hg</strong>; izolowane skurczowe: SBP <strong class="cloze-val">&lt;140 mm Hg</strong></li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-blue-500/5 border border-blue-500/25 space-y-1.5">
+            <div class="font-extrabold text-blue-600 dark:text-blue-400">Zasady domowych pomiarów RR (PTNT)</div>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700 dark:text-slate-300">
+              <li>Aparat automatyczny z walidacją, <strong>mankiet na ramię</strong> na wysokości serca.</li>
+              <li>Przed lekami i przed jedzeniem; min. <strong class="cloze-val">30 min</strong> bez kawy, papierosów, guarany.</li>
+              <li>Odpoczynek na siedząco <strong class="cloze-val">3–5 min</strong>; pozycja siedząca; po <strong class="cloze-val">2 pomiary</strong> rano i wieczorem o stałych porach (np. 6:00–18:00, 7:00–19:00) + wpis do dzienniczka.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Plany opieki NT -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — Nadciśnienie tętnicze (3)</h3>
+            <button onclick="toggleSectionPlans('plans-nt')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-nt" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 2: 6.2. ZABURZENIA RYTMU SERCA -->
+      <!-- ================================================================== -->
+      <section id="sec-arytmie" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">6.2 • Arytmie & Elektroterapia</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">2. Zaburzenia rytmu serca, Stymulator & Kardiowersja</h2>
+          </div>
+          <button onclick="toggleSectionMastery(2)" id="btn-mastery-2" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-base text-indigo-600 dark:text-indigo-400">Klasyfikacja arytmii (EKG = podstawa!)</h3>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Dodatkowe pobudzenia nadkomorowe:</strong> częste u zdrowych, zwykle bezobjawowe, rzadko wymagają leczenia.</li>
+              <li><strong>Częstoskurcz nadkomorowy:</strong> <strong class="cloze-val">&gt;100/min</strong> z pęczka Hisa lub wyżej (napadowy; kołatanie, duszność, lęk, omdlenie).</li>
+              <li><strong>Migotanie przedsionków (AF):</strong> szybki, nieuporządkowany rytm przedsionków zaburzający hemodynamikę.</li>
+              <li><strong>Komorowe:</strong> dodatkowe skurcze, częstoskurcz komorowy, trzepotanie i <strong>migotanie komór (= NZK → defibrylacja!)</strong>.</li>
+              <li><strong>Zaburzenia automatyzmu/przewodnictwa (bradyarytmie):</strong> dysfunkcja węzła SA → napady utraty przytomności (<strong>zespół MAS</strong> — Morgagniego-Adamsa-Stokesa).</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-base text-teal-600 dark:text-teal-400">Elektroterapia — Stymulator vs Kardiowersja</h3>
+            <p class="text-xs text-slate-700 dark:text-slate-300"><strong>Stymulator stały:</strong> w znieczuleniu miejscowym + sedacji, przez żyłę podobojczykową, bateria podskórnie najcz. <strong>poniżej lewego obojczyka</strong> (na czczo, osłona antybiotykowa). Po zabiegu: EKG, ograniczyć gwałtowne ruchy barku, obserwować w kierunku <strong>odmy opłucnowej, krwiaka, przebicia serca, nieskutecznej stymulacji</strong>. Odległości EM: indukcja <strong class="cloze-val">60 cm</strong>, narzędzia i telefon <strong class="cloze-val">15 cm</strong> (przeciwne ucho!), zakaz sportów kontaktowych.</p>
+            <p class="text-xs text-slate-700 dark:text-slate-300 pt-1 border-t border-slate-200 dark:border-slate-700"><strong>Kardiowersja elektryczna:</strong> w tachyarytmiach, impuls <strong>zsynchronizowany na szczycie załamka R</strong>! Planowo na czczo, krótkie znieczulenie ogólne, płasko bez poduszki, bez biżuterii i protez; łyżki: nad koniuszkiem (na lewo od brodawki) + na prawo od górnej części mostka. Powikłania po: oparzenia, arytmie, zatory, asystolia.</p>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — Zaburzenia rytmu (3)</h3>
+            <button onclick="toggleSectionPlans('plans-arytmie')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-arytmie" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 3: 6.3. CHOROBA NIEDOKRWIENNA SERCA & OZW -->
+      <!-- ================================================================== -->
+      <section id="sec-chns" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">6.3 • Choroba wieńcowa i OZW</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">3. Choroba niedokrwienna serca (Dusznica & Zawał)</h2>
+          </div>
+          <button onclick="toggleSectionMastery(3)" id="btn-mastery-3" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <!-- Stabilna -->
+          <div class="p-4 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-2">
+            <h3 class="font-extrabold text-base text-amber-600 dark:text-amber-400">Dławica piersiowa stabilna (ChNS)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">4 stabilne zespoły: dławica stabilna, mikronaczyniowa, mostek mięśniowy, naczynioskurczowa (Prinzmetala). Najcz. mężczyźni <strong class="cloze-val">&gt;40 r.ż.</strong> i kobiety <strong class="cloze-val">&gt;50 r.ż.</strong></p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300 text-xs">
+              <li><strong>3 kryteria typowego bólu:</strong> 1) zamostkowy (ucisk, rozpieranie, opasujący; promieniuje do szyi, żuchwy, barków, ramion, nadbrzusza), 2) wywołany wysiłkiem/stresem/zimnem/obfitym posiłkiem, 3) ustępuje w spoczynku lub po <strong>NTG s.l. w <span class="cloze-val">1–3 min</span></strong>.</li>
+              <li><strong>ALARM:</strong> brak poprawy po <strong class="cloze-val">5 min</strong> od 1. dawki NTG → wezwać pogotowie!</li>
+              <li><strong>Leczenie:</strong> p/płytkowe (ASA, klopidogrel), statyny, β-blokery, ACEI/ARB, blokery Ca, azotany; rewaskularyzacja (<strong>PTCA</strong>, <strong>CABG</strong>).</li>
+            </ul>
+          </div>
+
+          <!-- OZW -->
+          <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/30 space-y-2">
+            <h3 class="font-extrabold text-base text-rose-600 dark:text-rose-400">Ostry Zespół Wieńcowy (OZW / Zawał)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">Pęknięcie blaszki miażdżycowej + zakrzep → niestabilna dławica, <strong>NSTEMI</strong>, <strong>STEMI</strong>, zawał nieokreślony, NZS. Wzrost <strong>troponin T/I</strong> = martwica kardiomiocytów.</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300 text-xs">
+              <li><strong>Ból:</strong> silny (ucisk, rozpieranie, pieczenie), trwa dłużej, NIE ustępuje po 5 min ani NTG, często w spoczynku + <strong>lęk przed śmiercią</strong>. Lokalizacja w nadbrzuszu → możliwy <strong>zawał ściany dolnej</strong>!</li>
+              <li><strong>Nietypowy przebieg:</strong> młodsi (<span class="cloze-val font-bold">25–40 lat</span>), seniorzy (<span class="cloze-val font-bold">&gt;75 lat</span>), <strong>cukrzycy</strong> oraz <strong>kobiety</strong>.</li>
+              <li><strong>Leczenie:</strong> opioidy (morfina i.v.), O2 (gdy <span class="cloze-val font-bold">SaO2 &lt;90%</span>), leki p/płytkowe, p/krzepliwe (enoksaparyna, HNF), fibrynoliza (zakaz iniekcji i.m.!), PCI, CABG.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — Dusznica (3) & Zawał (4)</h3>
+            <button onclick="toggleSectionPlans('plans-chns')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-chns" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 4: 6.4. KARDIOMIOPATIE & 6.5. WADY SERCA -->
+      <!-- ================================================================== -->
+      <section id="sec-wady" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">6.4 & 6.5 • Mięsień sercowy i zastawki</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">4. Kardiomiopatie i Wady serca</h2>
+          </div>
+          <button onclick="toggleSectionMastery(4)" id="btn-mastery-4" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <!-- Kardiomiopatie -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-base text-blue-600 dark:text-blue-400">6.4. Kardiomiopatie (pierwotne i wtórne)</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400"><strong>5 grup pierwotnych:</strong> rozstrzeniowa, przerostowa, restrykcyjna, spowodowana arytmią, niesklasyfikowana. <strong>Wtórne:</strong> niedokrwienna, nadciśnieniowa, alkoholowa (bezwzględny zakaz alkoholu!), okołoporodowa.</p>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+              <li><strong>Rozstrzeniowa:</strong> powiększenie jamy + upośledzenie skurczu (objawy jak w niewydolności serca).</li>
+              <li><strong>Przerostowa (dziedziczna):</strong> przerost ściany LK bez przyczyny → duszność, ból dławicowy, kołatanie, omdlenia, arytmie (AF, komorowe), ryzyko <strong>nagłego zgonu w młodym wieku</strong>.</li>
+              <li><strong>Restrykcyjna:</strong> zaburzenie <strong>czynności rozkurczowej</strong> LK → duszność, później prawokomorowa NS.</li>
+            </ul>
+          </div>
+
+          <!-- Wady serca -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-base text-teal-600 dark:text-teal-400">6.5. Wady serca (wrodzone i nabyte)</h3>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+              <li><strong>Wrodzone u dorosłych:</strong> ubytek przegrody międzyprzedsionkowej (ASD), międzykomorowej (VSD), przetrwały przewód tętniczy (PDA), zwężenie cieśni aorty.</li>
+              <li><strong>Nabyte:</strong> zwężenie zastawki aorty, zwężenie i niedomykalność zastawki dwudzielnej (mitralnej), wady złożone.</li>
+              <li><strong>Objawy:</strong> duszność wysiłkowa, zmęczenie, kaszel z pienistą podbarwioną krwią plwociną, częste infekcje oddechowe, kołatanie, omdlenia, sinica, obrzęki. Większość wad organicznych leczy się <strong>operacyjnie</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — Wady serca (3) & Kardiomiopatia (1)</h3>
+            <button onclick="toggleSectionPlans('plans-wady')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-wady" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 5: 6.6. NIEWYDOLNOŚĆ SERCA (OSTRA I PRZEWLEKŁA) -->
+      <!-- ================================================================== -->
+      <section id="sec-ns" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">6.6 • Ostra i przewlekła niewydolność</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">5. Niewydolność serca (ONS, PNS, skala NYHA)</h2>
+          </div>
+          <button onclick="toggleSectionMastery(5)" id="btn-mastery-5" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <!-- Ostra vs Przewlekła -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/25 space-y-2">
+            <h3 class="font-extrabold text-base text-rose-600 dark:text-rose-400">Ostra niewydolność serca (ONS)</h3>
+            <p class="text-xs text-slate-700 dark:text-slate-300"><strong>Przyczyny:</strong> dekompensacja PNS, OZW, przełom NT, ostre arytmie, wady + pozasercowe (zapalenie płuc, posocznica, nerki, anemia).</p>
+            <p class="text-xs text-slate-700 dark:text-slate-300"><strong>Lewokomorowa:</strong> <strong>obrzęk płuc</strong> i/lub <strong>wstrząs kardiogenny</strong> — duszność, orthopnoë, lęk, bladość/sinica, skóra chłodna i lepka! (Pozycja siedząca z opuszczonymi nogami + O2 <strong class="cloze-val">6–10 l/min</strong>).</p>
+            <p class="text-xs text-slate-700 dark:text-slate-300"><strong>Prawokomorowa:</strong> np. zator t. płucnej — męczliwość, obrzęki kostek, tkliwość nadbrzusza (wątroba), płyn w opłucnych, wodobrzusze, oliguria.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-500/5 border border-blue-500/25 space-y-2">
+            <h3 class="font-extrabold text-base text-blue-600 dark:text-blue-400">Przewlekła niewydolność serca (PNS)</h3>
+            <p class="text-xs text-slate-700 dark:text-slate-300">Dotyczy <strong class="cloze-val">0,4–2%</strong> populacji Europy. Główne przyczyny: <strong>ChNS (zawał)</strong> i <strong>NT</strong>. <em>(Niewydolność serca zawsze daje niewydolność krążenia, ale nie odwrotnie — np. wstrząs hipowolemiczny).</em></p>
+            <p class="text-xs text-slate-700 dark:text-slate-300"><strong>Objawy:</strong> duszność (wysiłkowa → orthopnoë, napadowa nocna, <strong>oddech Cheyne'a-Stokesa</strong>), obrzęki kostek, męczliwość, kołatanie, kaszel, bezsenność.</p>
+            <p class="text-xs text-slate-700 dark:text-slate-300"><strong>Leki w PNS:</strong> ACEI, ARB, β-blokery, antagoniści aldosteronu, <strong>ARNI (sakubitril/walsartan)</strong>, <strong>iSGLT2 (flozyny)</strong>, diuretyki.</p>
+          </div>
+        </div>
+
+        <!-- Tabela 6.2 NYHA -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+          <div class="font-extrabold text-xs uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-2">Tabela 6.2. Klasyfikacja NYHA (ESC)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+              <div class="font-extrabold text-emerald-600 dark:text-emerald-400 mb-1">NYHA I</div>
+              Zwykła codzienna aktywność NIE wywołuje zmęczenia, duszności ani kołatania serca.
+            </div>
+            <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30">
+              <div class="font-extrabold text-blue-600 dark:text-blue-400 mb-1">NYHA II</div>
+              Niewielkie ograniczenie; w spoczynku OK; zwykła aktywność (2. piętro, <span class="cloze-val font-bold">200–300 m</span>) wywołuje objawy.
+            </div>
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+              <div class="font-extrabold text-amber-600 dark:text-amber-400 mb-1">NYHA III</div>
+              Znaczne ograniczenie — najmniejszy wysiłek (ubieranie, mycie) wywołuje objawy; w spoczynku bez objawów.
+            </div>
+            <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30">
+              <div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">NYHA IV</div>
+              Objawy występują <strong>nawet w spoczynku</strong>; każdy wysiłek nasila dolegliwości.
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — Ostra NS (3) & Przewlekła NS (3)</h3>
+            <button onclick="toggleSectionPlans('plans-ns')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-ns" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 6: 6.7. EDUKACJA & 6.8. BADANIA DIAGNOSTYCZNE -->
+      <!-- ================================================================== -->
+      <section id="sec-badania" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">6.7 & 6.8 • Prewencja ESC i Diagnostyka</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">6. Edukacja kardiologiczna i Specjalistyczne badania</h2>
+          </div>
+          <button onclick="toggleSectionMastery(6)" id="btn-mastery-6" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <!-- 6.7 Edukacja -->
+        <div class="p-4 rounded-xl bg-teal-500/5 border border-teal-500/25 space-y-2.5 text-xs">
+          <h3 class="font-extrabold text-sm text-teal-700 dark:text-teal-300">6.7. Kluczowe zasady edukacji (Wytyczne ESC 2021)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-700 dark:text-slate-300">
+            <div>
+              <strong class="block mb-1">Farmakoterapia & Działania uboczne:</strong>
+              • <strong>ACE-I:</strong> kaszel, bóle/zawroty głowy<br>
+              • <strong>Przeciwzakrzepowe:</strong> krwawienia (kontrola INR!)<br>
+              • <strong>β-adrenolityki:</strong> bradykardia, spadek RR, zawroty głowy<br>
+              • Unikać infekcji (szczepienia po konsultacji!).
+            </div>
+            <div>
+              <strong class="block mb-1">Styl życia & Nałogi:</strong>
+              • <strong>Rzucenie palenia</strong> zmniejsza ryzyko nawrotu o <strong class="cloze-val">50%</strong> (psychoterapia, terapia zastępcza, <strong>bupropion</strong>).<br>
+              • Radzenie ze stresem i depresją.<br>
+              • Aktywność dobrana do wydolności.
+            </div>
+            <div>
+              <strong class="block mb-1">Dieta kardiologiczna:</strong>
+              • Sól: NT <strong class="cloze-val">&lt;5 g/d</strong>, NS <strong class="cloze-val">2–3 g/d</strong>.<br>
+              • Potas: <strong class="cloze-val">50–90 mmol/d</strong> (pomidory, marchew, banany) + Ca, Mg, chude ryby, drób.<br>
+              • Ograniczyć tłuszcze nasycone, czerwone mięso, cukier, alkohol (<strong>kardiomiopatia alkoholowa = ZAKAZ!</strong>).
+            </div>
+          </div>
+        </div>
+
+        <!-- 6.8 Badania diagnostyczne -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <!-- EKG, Holter, ABPM -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-base text-teal-600 dark:text-teal-400">1. EKG, Holter EKG 24 h & ABPM 24 h</h3>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+              <li><strong>EKG spoczynkowe:</strong> nieinwazyjna ocena rytmu, niedokrwienia, przewodnictwa i pracy rozrusznika.</li>
+              <li><strong>Holter EKG 24 h:</strong> zapis podczas codziennej aktywności. Przygotowanie: zgoda, zabrać ostatnie EKG, luźny ubiór ułatwiający założenie elektrod. Po badaniu brak specjalnych zaleceń.</li>
+              <li><strong>24-godzinny pomiar RR (ABPM):</strong> automatyczny zapis wartości RR podczas normalnej aktywności.</li>
+            </ul>
+          </div>
+
+          <!-- Echokardiografia -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-base text-blue-600 dark:text-blue-400">2. Echokardiografia (TTE i przezprzełykowa TEE)</h3>
+            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+              <li><strong>Przezklatkowa (TTE):</strong> nieinwazyjna; pacjent leży <strong>na lewym boku z lewą ręką pod głową</strong>.</li>
+              <li><strong>Przezprzełykowa (TEE — zastawki, przegroda, skrzepliny w przedsionkach):</strong> usunąć protezy zębowe, na czczo min. <strong class="cloze-val">6 godzin</strong>, założyć kaniulę i.v. (sedacja/kontrast), znieczulenie gardła <strong class="cloze-val">10% lidokainą</strong> w aerozolu.</li>
+              <li><strong>Po TEE:</strong> pozostać na czczo do ustąpienia znieczulenia gardła (ok. <strong class="cloze-val">1,5 godziny</strong>)!</li>
+            </ul>
+          </div>
+
+          <!-- Koronarografia (szeroka karta) -->
+          <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/30 space-y-2.5 md:col-span-2">
+            <h3 class="font-extrabold text-base text-rose-600 dark:text-rose-400">3. Koronarografia (dostęp promieniowy, rzadziej udowy lub ramienny)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-700 dark:text-slate-300">
+              <div class="space-y-1">
+                <div class="font-extrabold text-slate-900 dark:text-white">Przygotowanie do badania:</div>
+                <ul class="list-disc pl-4 space-y-0.5">
+                  <li>Ogolenie <strong>strzygarką chirurgiczną</strong> nadgarstka (t. promieniowa) i obu pachwin (t. udowa).</li>
+                  <li>Wkłucie obwodowe + krew: <strong>morfologia, kreatynina, jonogram, grupa krwi, APTT, INR, płytki</strong>.</li>
+                  <li>Pomiar RR + 12-odprowadzeniowe EKG.</li>
+                  <li>Planowo na czczo <strong class="cloze-val">6–8 godzin</strong> (rano leki z małą ilością wody).</li>
+                </ul>
+              </div>
+              <div class="space-y-1">
+                <div class="font-extrabold text-teal-600 dark:text-teal-400">Po — Tętnica promieniowa:</div>
+                <ul class="list-disc pl-4 space-y-0.5">
+                  <li>Kontrola tętna, RR, diurezy + 12-odpr. EKG po zabiegu.</li>
+                  <li>Wygodne ułożenie kończyny górnej.</li>
+                  <li>Kontrola <strong>opaski uciskowej</strong> i zmniejszanie ucisku w odstępach (np. co <strong class="cloze-val">1 godzinę</strong>).</li>
+                  <li>Zdjęcie opaski po <strong class="cloze-val">3 godzinach</strong> (jeśli brak krwawienia).</li>
+                </ul>
+              </div>
+              <div class="space-y-1">
+                <div class="font-extrabold text-rose-600 dark:text-rose-400">Po — Tętnica udowa & Kontrast:</div>
+                <ul class="list-disc pl-4 space-y-0.5">
+                  <li>Ułożenie <strong>płasko z wyprostowaną kończyną</strong> (zakaz zginania → ryzyko krwawienia, krwiaka, <strong>tętniaka rzekomego</strong>).</li>
+                  <li>Ocena ukrwienia kończyny i <strong>tętna na tętnicy grzbietowej stopy</strong>; obserwacja bólu pachwiny/brzucha i zaburzeń czucia.</li>
+                  <li><strong>Powikłania kontrastu:</strong> spadek RR, bradykardia, nudności, wymioty, wysypka, upośledzenie czynności nerek!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 7: PYTANIA SPRAWDZAJĄCE Z KOŃCA ROZDZIAŁU -->
+      <!-- ================================================================== -->
+      <section id="sec-pytania" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">Powtórka z końca rozdziału</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">7. Pytania sprawdzające (5 otwartych z wzorcem)</h2>
+          </div>
+          <button onclick="toggleSectionMastery(7)" id="btn-mastery-7" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div id="check-questions-container" class="space-y-3"></div>
+      </section>
+
+      <!-- STOPKA -->
+      <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pt-2 pb-10 no-print">
+        InternaNotatki • Rozdział 6: Kardiologia •
+        <a href="notatki_cukrzyca.html" class="text-teal-500 font-bold hover:underline">Cukrzyca</a> •
+        <a href="notatki_endokryny.html" class="text-indigo-500 font-bold hover:underline">Endokrynologia</a> •
+        <a href="interna.html" class="text-rose-500 font-bold hover:underline">Baza Quizów (interna.html)</a>
+      </footer>
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 text-white border border-teal-500/60 text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-4"></div>
+
+<script>
+// ============================================================================
+// 1. DANE: 23 PLANY OPIEKI PIELĘGNIARSKIEJ (ICNP + NANDA)
+// ============================================================================
+const PLANS_BY_SECTION = {
+  'plans-nt': [
+    {
+      num: 1, tag: 'Nadciśnienie tętnicze', color: 'rose',
+      title: 'Ból i zawroty głowy wynikające z wahań ciśnienia tętniczego krwi',
+      icnp: 'Zmienione ciśnienie krwi (10022954 DC)',
+      nanda: 'Ryzyko nieefektywnej perfuzji mózgowej',
+      goals: ['Unormowanie ciśnienia tętniczego krwi', 'Przygotowanie chorego do samoopieki'],
+      actions: [
+        'Nauka domowych pomiarów RR (PTNT): aparat walidowany z mankietem na ramię na wysokości serca, przed lekami/posiłkiem, ≥30 min bez kawy/papierosów, 3–5 min odpoczynku na siedząco, 2 pomiary rano i wieczorem o stałych porach + dzienniczek.',
+        'Systematyczne branie leków z 5 głównych grup (tiazydy, β-blokery, blokery Ca, ACEI, sartany); modyfikacja stylu życia (BMI <25, sól ≤5 g / 2 g Na, bez alkoholu i tytoniu, ruch ≥30 min 5–7×/tydz.).',
+        'Redukcja hipotonii ortostatycznej: powolne siadanie i wstawanie, kilka minut w pozycji siedzącej przed wstaniem, asysta przy zawrotach głowy.'
+      ]
+    },
+    {
+      num: 2, tag: 'Prewencja powikłań NT', color: 'amber',
+      title: 'Możliwość wystąpienia powikłań narządowych (nieprawidłowy styl życia i brak przestrzegania zaleceń)',
+      icnp: 'Niedostateczna wiedza (10021994 DC)',
+      nanda: 'Nieefektywne podtrzymanie zdrowia',
+      goals: ['Zmniejszenie ryzyka powikłań', 'Wykształcenie nawyków prozdrowotnych'],
+      actions: [
+        'Edukacja farmakologiczna (regularność, działania uboczne) oraz określenie celów RR (<65 r.ż.: <130/80; >65 r.ż.: <140/80 i ≥130/70; >80 r.ż.: SBP <150; izolowane skurczowe: <140).',
+        'Stała opieka POZ/kardiologa/hipertensjologa i okresowe badania (EKG, dno oka, kreatynina, cholesterol, potas, glukoza, badanie ogólne moczu).',
+        'Natychmiastowy kontakt z lekarzem przy: silnym bólu głowy z zawrotami/zaburzeniami widzenia, silnym bólu wieńcowym, arytmii, silnej duszności, zaburzeniach świadomości/omdleniu; unikanie wyzwalaczy (upal, alkohol, odstawienie leków).'
+      ]
+    },
+    {
+      num: 3, tag: 'Stres w NT', color: 'indigo',
+      title: 'Nadmierne napięcie emocjonalne wynikające z nieumiejętności radzenia sobie w sytuacjach trudnych',
+      icnp: 'Niska samoskuteczność (10027131 DC), stres (10018888 F)',
+      nanda: 'Nieskuteczne radzenie sobie',
+      goals: ['Wykształcenie mechanizmów obronnych', 'Zapewnienie poczucia bezpieczeństwa'],
+      actions: [
+        'Nauka metod radzenia sobie ze stresem, ćwiczeń relaksacyjnych i aktywnego spędzania wolnego czasu.',
+        'Wsparcie w obiektywnej ocenie sytuacji, możliwość kontaktu z psychologiem, udział w farmakoterapii (leki uspokajające wg zleceń).'
+      ]
+    }
+  ],
+
+  'plans-arytmie': [
+    {
+      num: 4, tag: 'Częstoskurcz nadkomorowy', color: 'amber',
+      title: 'Uczucie duszności i bólu w klatce piersiowej w przebiegu częstoskurczu nadkomorowego',
+      icnp: 'Tachykardia (10027288 DC), duszność wysiłkowa (10029414 DC)',
+      nanda: 'Zmniejszona wydolność serca',
+      goals: ['Przerwanie napadu częstoskurczu', 'Uspokojenie pacjenta'],
+      actions: [
+        'Podanie leków antyarytmicznych wg zleceń; zabiegi wagalne: próba Valsalvy, prowokowanie wymiotów, zanurzenie twarzy w zimnej wodzie, masaż zatoki szyjnej.',
+        'Przy niestabilności hemodynamicznej — przygotowanie i opieka podczas kardiowersji elektrycznej.',
+        'Edukacja: unikać wyzwalaczy napadu (kawa, papierosy, alkohol, stres, duży wysiłek, obfity posiłek).'
+      ]
+    },
+    {
+      num: 5, tag: 'Bradykardia & Stymulator', color: 'blue',
+      title: 'Możliwość wystąpienia zasłabnięć i omdleń z powodu niedotlenienia mózgu w bradykardii',
+      icnp: 'Bradykardia (10027274 DC)',
+      nanda: 'Ryzyko nieefektywnej perfuzji mózgowej',
+      goals: ['Zapewnienie bezpieczeństwa'],
+      actions: [
+        'Stały kardiomonitor (EKG), kontrola tętna, RR i stanu psychicznego; przy zawrotach głowy ułożenie płasko z uniesionymi kończynami dolnymi.',
+        'Udział w elektroterapii: stymulacja czasowa, wszczepienie stymulatora (na czczo, osłona antybiotykowa) lub ICD; po zabiegu: EKG, ograniczenie ruchów pasa barkowego, obserwacja krwawienia, odmy opłucnowej, nieskutecznej stymulacji i przebicia serca.',
+        'Edukacja ze stymulatorem: pielęgnacja rany, zakaz sportów kontaktowych, odległości od pól EM (kuchenka indukcyjna 60 cm, narzędzia i telefon 15 cm — telefon przy przeciwnym uchu), szybkie przechodzenie przez bramki.'
+      ]
+    },
+    {
+      num: 6, tag: 'Stan nagły • NZK / Kardiowersja', color: 'rose',
+      title: 'Możliwość zaburzeń hemodynamicznych i NZK z powodu zaburzeń rytmu serca',
+      icnp: 'Ryzyko zaburzenia funkcji serca (10037314 DC), zaburzona pojemność minutowa serca (10025557 DC)',
+      nanda: 'Zmniejszona wydolność serca',
+      goals: ['Wczesne wykrycie stanu zagrożenia życia', 'Zapewnienie bezpieczeństwa'],
+      actions: [
+        'Kardiomonitor (EKG, RR, SpO2), ocena świadomości, duszności i bólu; wyrównanie elektrolitów (hipo-/hiperkaliemia!), podaż leków p/arytmicznych i.v. ściśle wg ChPL, tlenoterapia.',
+        'Kardiowersja elektryczna: synchronizacja na szczycie załamka R, planowo na czczo, bez biżuterii i protez, płasko bez poduszki, drożna kaniula, zestaw resuscytacyjny, po zabiegu EKG i obserwacja oparzeń/zatorów/asystolii.',
+        'W migotaniu komór — natychmiastowa resuscytacja i defibrylacja elektryczna!'
+      ]
+    }
+  ],
+
+  'plans-chns': [
+    {
+      num: 7, tag: 'Dusznica bolesna', color: 'amber',
+      title: 'Ból dławicowy spowodowany niedokrwieniem mięśnia sercowego',
+      icnp: 'Ból ostry (10000454 DC), ból niedokrwienny (10010896 F)',
+      nanda: 'Ból ostry',
+      goals: ['Przerwanie bólu', 'Poprawa ukrwienia mięśnia sercowego'],
+      actions: [
+        'Pozycja półwysoka (zmniejsza napływ krwi do serca), ograniczenie ruchu do ustąpienia bólu, wykonanie EKG, kontrola tętna i RR.',
+        'Ocena bólu wg 3 kryteriów dławicowych; podanie krótko działających azotanów s.l. (nitrogliceryna) wg zleceń; obecność przy chorym i obserwacja powikłań (zawał, arytmie, omdlenie).'
+      ]
+    },
+    {
+      num: 8, tag: 'Dusznica • Hipotonia', color: 'blue',
+      title: 'Możliwość spadku ciśnienia tętniczego po lekach rozszerzających naczynia wieńcowe',
+      icnp: 'Negatywna odpowiedź na leczenie (10024832 F), zmienione ciśnienie tętnicze krwi (10022954 DC)',
+      nanda: 'Ryzyko obniżonej perfuzji mięśnia sercowego',
+      goals: ['Zapobieganie hipotonii polekowej'],
+      actions: [
+        'Kontrola RR (hipotonia obniża pojemność minutową!) oraz obserwacja bladości, potliwości, zawrotów głowy i osłabienia.',
+        'Ograniczenie aktywności podczas gorszego samopoczucia; powiadomienie lekarza o znacznym spadku RR.'
+      ]
+    },
+    {
+      num: 9, tag: 'Dusznica • Lęk & Prewencja', color: 'teal',
+      title: 'Obawa o własne życie podczas nasilenia dolegliwości wieńcowych',
+      icnp: 'Niepokój przed śmiercią (10041017 DC)',
+      nanda: 'Lęk przed śmiercią',
+      goals: ['Zapewnienie poczucia bezpieczeństwa', 'Zapobieganie niepokojącym objawom'],
+      actions: [
+        'Kontrola parametrów i EKG, obecność rodziny, zapewnienie wypoczynku; nauka postępowania w bólu (NTG w aerozolu).',
+        'Edukacja w prewencji wtórnej: rzucenie palenia, dieta warzywno-owocowa i tłuszcze nienasycone, cholesterol całk. <4,5 mmol/l, LDL <2,5 mmol/l, leczenie NT/cukrzycy/otyłości, unikanie siedzącego trybu życia.'
+      ]
+    },
+    {
+      num: 10, tag: 'Zawał serca • Ból', color: 'rose',
+      title: 'Silny ból w klatce piersiowej spowodowany zamknięciem światła naczynia wieńcowego',
+      icnp: 'Ból niedokrwienny (10010896 F)',
+      nanda: 'Ból ostry',
+      goals: ['Złagodzenie bólu', 'Poprawa krążenia wieńcowego'],
+      actions: [
+        'Sala intensywnej opieki kardiologicznej, pozycja półwysoka, wkłucie obwodowe, podaż opioidów i.v. (morfina), 12-odpr. EKG i krew (troponiny, morfologia, krzepnięcie, grupa krwi, gazometria).',
+        'Kontrola parametrów początkowo co 15 min (stabilne min. co 2 h), bilans płynów, tlen przy SaO2 <90% / duszności / ONS; przygotowanie do koronarografii lub leki p/płytkowe, p/krzepliwe, fibrynolityczne.'
+      ]
+    },
+    {
+      num: 11, tag: 'Zawał serca • Lęk', color: 'indigo',
+      title: 'Odczucie lęku wynikające z obawy o swoje życie w zawale serca',
+      icnp: 'Niepokój przed śmiercią (10041017 DC)',
+      nanda: 'Lęk przed śmiercią',
+      goals: ['Zapewnienie poczucia bezpieczeństwa'],
+      actions: [
+        'Spokojna opieka, proste wyjaśnienie celowości monitorowania, leżenia i zabiegów; wsparcie pacjenta i rodziny.',
+        'Zniesienie bólu, duszności i lęku (morfina, NTG, tlen, doraźnie leki uspokajające wg zleceń).'
+      ]
+    },
+    {
+      num: 12, tag: 'Zawał • Wczesne powikłania', color: 'rose',
+      title: 'Możliwość wczesnych powikłań zawału (obrzęk płuc, wstrząs kardiogenny, migotanie komór)',
+      icnp: 'Ryzyko zaburzenia czynności serca (10037314 DC)',
+      nanda: 'Zmniejszona wydolność serca',
+      goals: ['Wczesne wykrycie stanu zagrożenia życia'],
+      actions: [
+        'Ciągłe monitorowanie krzywej EKG, tętna, RR, SpO2, oddechów, zabarwienia skóry, świadomości, duszności i bólu z dokładną dokumentacją.'
+      ]
+    },
+    {
+      num: 13, tag: 'Zawał • Fibrynoliza', color: 'rose',
+      title: 'Możliwość powikłań krwotocznych po leczeniu fibrynolitycznym',
+      icnp: 'Ryzyko negatywnej reakcji na lek (0022977 DC), ryzyko krwawienia (10003303 F)',
+      nanda: 'Ryzyko krwawienia',
+      goals: ['Wczesne wykrycie powikłań', 'Wczesne wdrożenie działań naprawczych'],
+      actions: [
+        'Obserwacja krwawień (śluzówki, miejsca wkłuć, nos, smoliste stolce, krwiomocz, objawy śródczaszkowe), hipotonii i alergii; kontrola parametrów i świadomości.',
+        'BEZWZGLĘDNE unikanie iniekcji domięśniowych (ryzyko rozległych krwiaków!) oraz długie, skuteczne uciskanie miejsc wkłuć; przy krwawieniu przerwanie leczenia / przetaczanie krwi lub osocza wg zleceń.'
+      ]
+    }
+  ],
+
+  'plans-wady': [
+    {
+      num: 14, tag: 'Wady serca', color: 'blue',
+      title: 'Uczucie duszności wynikające ze zmniejszonej tolerancji wysiłku',
+      icnp: 'Duszność wysiłkowa (10029414 DC)',
+      nanda: 'Nietolerancja aktywności',
+      goals: ['Poprawa wydolności wysiłkowej pacjenta'],
+      actions: [
+        'Dostosowana aktywność fizyczna z odpowiednim wypoczynkiem; pomoc w trudnych czynnościach dnia codziennego.',
+        'Dieta lekkostrawna, bogata w błonnik zapobiegająca zaparciom (parcie obciąża krążenie!).'
+      ]
+    },
+    {
+      num: 15, tag: 'Wady serca • Antykoagulacja', color: 'rose',
+      title: 'Możliwość powikłań zakrzepowo-zatorowych w przebiegu arytmii związanej z wadą serca',
+      icnp: 'Ryzyko zaburzenia czynności serca (10037314 DC), zator (10004952 F)',
+      nanda: 'Ryzyko nieefektywnej perfuzji mózgowej i mięśnia sercowego',
+      goals: ['Zapobieganie powikłaniom zakrzepowo-zatorowym'],
+      actions: [
+        'Edukacja przewlekłej antykoagulacji: regularna kontrola INR i ścisłe przestrzeganie dawki (ryzyko przedawkowania i krwawień).',
+        'Obserwacja objawów zatorowości: zaburzenia świadomości, niedowłady/porażenia, oziębienie kończyn, nagłe pogorszenie samopoczucia.'
+      ]
+    },
+    {
+      num: 16, tag: 'Wady serca • Lęk', color: 'indigo',
+      title: 'Lęk o własne zdrowie i życie w wadzie serca',
+      icnp: 'Niepokój przed śmiercią (10041017 DC)',
+      nanda: 'Lęk przed śmiercią',
+      goals: ['Zapewnienie poczucia bezpieczeństwa'],
+      actions: [
+        'Wyjaśnienie celu i korzyści operacji kardiochirurgicznej; cierpliwe wysłuchanie skarg, propozycja psychoterapii.',
+        'U leczonych zachowawczo: dokładne zasady trybu życia i konieczność stałej opieki kardiologicznej.'
+      ]
+    },
+    {
+      num: 17, tag: 'Kardiomiopatia przerostowa', color: 'amber',
+      title: 'Możliwość wystąpienia zaburzeń rytmu serca w przebiegu kardiomiopatii przerostowej',
+      icnp: 'Ryzyko zaburzenia czynności serca (10037314 DC)',
+      nanda: 'Zmniejszona wydolność serca',
+      goals: ['Utrzymanie miarowej pracy serca', 'Wczesne wykrywanie zaburzeń rytmu'],
+      actions: [
+        'Kontrola parametrów i EKG; obserwacja kołatania, duszności, zawrotów głowy, splątania i omdleń.',
+        'Przygotowanie do 24-godzinnego Holtera EKG; w razie arytmii udział w farmakoterapii oraz elektroterapii (defibrylacja, kardiowersja, stymulator).'
+      ]
+    }
+  ],
+
+  'plans-ns': [
+    {
+      num: 18, tag: 'Ostra NS • Obrzęk płuc', color: 'rose',
+      title: 'Silna duszność spowodowana obrzękiem płuc',
+      icnp: 'Duszność spoczynkowa (10029422 DC)',
+      nanda: 'Upośledzona wymiana gazowa',
+      goals: ['Zmniejszenie ciśnienia w krążeniu małym', 'Zmniejszenie uczucia duszności'],
+      actions: [
+        'Pozycja siedząca z opuszczonymi nogami (zmniejsza powrót żylny!); nawilżony tlen przez maskę (lub z rezerwuarem) 6–10 l/min (gdy SpO2 <90% lub PaO2 <60 mmHg), rozważenie NIV lub intubacji.',
+        'Kaniula obwodowa, asysta przy wkłuciu centralnym (OCŻ), kardiomonitor, cewnik do pęcherza (diureza godzinowa i dobowa).',
+        'Leki i.v.: furosemid, nitraty, morfina, leki inotropowe dodatnie (naparstnica, dopamina), leki p/zakrzepowe wg zleceń.'
+      ]
+    },
+    {
+      num: 19, tag: 'Ostra NS • Lęk', color: 'indigo',
+      title: 'Lęk o własne życie z powodu bardzo silnej duszności (tachykardia, wzrost RR, lepki pot)',
+      icnp: 'Niepokój przed śmiercią (10041017 DC)',
+      nanda: 'Lęk przed śmiercią',
+      goals: ['Poczucie bezpieczeństwa psychicznego', 'Eliminowanie niepokojących objawów'],
+      actions: [
+        'Stała obecność przy chorym, spokojna opieka, proste wyjaśnienia, leki (morfina, środki p/lękowe) i działania zmniejszające duszność.'
+      ]
+    },
+    {
+      num: 20, tag: 'Ostra NS prawokomorowa', color: 'blue',
+      title: 'Uogólnione obrzęki i wodobrzusze w niewydolności prawokomorowej',
+      icnp: 'Obrzęk (10041951 F), hiperwolemia (10042012 DC)',
+      nanda: 'Zwiększenie objętości płynów',
+      goals: ['Eliminowanie obrzęków'],
+      actions: [
+        'Codzienna masa ciała, pomiar obwodu brzucha, bilans płynów; dieta lekkostrawna (częściej i mniej), płyny w zaostrzeniu 1–1,5 l/d, sód 2–3 g/d; podaż diuretyków.',
+        'Pielęgnacja obrzękniętej skóry: delikatne mycie, osuszanie, natłuszczanie, luźna bawełniana bielizna, ZAKAZ moczenia nóg i nakłuwania obrzękniętej skóry, profilaktyka odleżyn!'
+      ]
+    },
+    {
+      num: 21, tag: 'Przewlekła NS • Sen i zmęczenie', color: 'teal',
+      title: 'Osłabienie ograniczające codzienną aktywność z powodu zaburzeń snu',
+      icnp: 'Zmęczenie (10000695 DC), zaburzony sen (10027226 DC)',
+      nanda: 'Zmęczenie, zaburzony wzorzec snu',
+      goals: ['Eliminowanie czynników zaburzających sen', 'Poprawa codziennego funkcjonowania'],
+      actions: [
+        'Pozycja półwysoka/wysoka/z opuszczonymi nogami, tlen zwykle 2–3 l/min, mikroklimat sali, cisza, techniki relaksacji, psycholog.',
+        'Udział w pełnej farmakoterapii PNS (ACEI, ARB, β-blokery, antagoniści aldosteronu, sakubitril/walsartan, flozyny iSGLT2, diuretyki); stopniowa mobilizacja (w zaostrzeniu balkonik/wózek).'
+      ]
+    },
+    {
+      num: 22, tag: 'Przewlekła NS • Obrzęki', color: 'amber',
+      title: 'Uczucie ciężkości nóg spowodowane obrzękami kończyn dolnych',
+      icnp: 'Obrzęk obwodowy (10027482 DC), przewodnienie (10041967 F)',
+      nanda: 'Zwiększenie objętości płynów',
+      goals: ['Zmniejszenie obrzęków', 'Wyrównanie gospodarki wodno-elektrolitowej'],
+      actions: [
+        'Codzienne ważenie o stałej porze w tej samej odzieży + bilans/DZM; ALARM: wzrost masy o 1–2 kg w 2 dni → poinformować lekarza!',
+        'Sposoby na pragnienie: mniejsza szklanka do połowy, częste małe łyki, guma do żucia, kostki lodu, plasterek cytryny; ograniczenie sodu (2–3 g/d — bez wędlin peklowanych, serów, kiszonek, konserw, gotowych przypraw).',
+        'Uniesienie kończyn dolnych i dłuższe leżenie w ciągu dnia (zwiększa diurezę!); obserwacja odwodnienia, hipotonii i hipokaliemii po diuretykach.'
+      ]
+    },
+    {
+      num: 23, tag: 'Przewlekła NS • Samoopieka', color: 'emerald',
+      title: 'Niepokój z powodu braku wiedzy o samoopiece i ryzyka ponownego zaostrzenia',
+      icnp: 'Brak wiedzy (10000837 DC)',
+      nanda: 'Nieskuteczne samozarządzanie zdrowiem',
+      goals: ['Poprawa świadomości postępowania', 'Zmniejszenie ryzyka zaostrzeń'],
+      actions: [
+        'Edukacja chorego i rodziny: objawy alarmowe do szpitala (silna narastająca duszność) vs poradni (+1–2 kg w 2 dni); nauka samokontroli masy ciała, obrzęków, RR i tętna.',
+        'Dieta z odpowiednią ilością potasu i białka, ograniczenie płynów do 1,5–2 l/d i soli, mniejsze częstsze posiłki, zakaz tytoniu i alkoholu, wysiłek dostosowany do wydolności, broszury.'
+      ]
+    }
+  ]
+};
+
+// ============================================================================
+// 2. DANE: 5 PYTAŃ SPRAWDZAJĄCYCH Z KOŃCA ROZDZIAŁU
+// ============================================================================
+const CHECK_QUESTIONS = [
+  {
+    q: '1. Przedstaw wskazówki edukacyjne dla pacjenta z nadciśnieniem tętniczym.',
+    a: '• Domowe pomiary RR (PTNT): walidowany aparat z mankietem na ramię na wysokości serca, przed lekami i posiłkiem, min. 30 min bez kawy/papierosów, 3–5 min odpoczynku na siedząco, po 2 pomiary rano i wieczorem o stałych porach + dzienniczek.\n• Styl życia: BMI <25 kg/m², ograniczenie soli do ≤5 g/d (2 g sodu), więcej warzyw/owoców, mniej tłuszczów nasyconych, rzucenie palenia, ograniczenie alkoholu, ruch aerobowy ≥30 min 5–7 dni/tydz., radzenie ze stresem.\n• Farmakoterapia i bezpieczeństwo: systematyczne branie leków (5 głównych grup), powolna zmiana pozycji (hipotonia ortostatyczna), stała opieka lekarska i badania kontrolne (EKG, dno oka, kreatynina, K+, lipidogram, glukoza) oraz znajomość objawów alarmowych wymagających natychmiastowej pomocy.'
+  },
+  {
+    q: '2. Omów wpływ czynników ryzyka na występowanie choroby niedokrwiennej serca.',
+    a: 'Czynniki modyfikowalne przyspieszają rozwój miażdżycy tętnic wieńcowych i pękanie blaszki (prowadząc do OZW): palenie tytoniu (jego rzucenie zmniejsza ryzyko nawrotu aż o 50%!), dyslipidemia (cel w prewencji wtórnej wg tekstu: cholesterol całk. <4,5 mmol/l, LDL <2,5 mmol/l), nadciśnienie tętnicze, cukrzyca, otyłość, dieta bogata w tłuszcze nasycone, siedzący tryb życia oraz silny stres i depresja. Czynniki niemodyfikowalne to m.in. wiek (M >40 r.ż., K >50 r.ż.), płeć i genetyka.'
+  },
+  {
+    q: '3. Rozpoznaj problemy pielęgnacyjne pacjenta z przewlekłą niewydolnością serca i zaplanuj opiekę nad nim.',
+    a: '1) Osłabienie i zaburzenia snu → pozycja półwysoka/wysoka, tlen (2–3 l/min), relaksacja, pełna farmakoterapia PNS (ACEI/ARB/ARNI, β-blokery, iSGLT2, antagoniści aldosteronu, diuretyki), stopniowa mobilizacja.\n2) Obrzęki kończyn dolnych i ciężkość nóg → codzienne ważenie (alarm: +1–2 kg w 2 dni!), bilans płynów i DZM, ograniczenie płynów (1,5–2 l/d; w zaostrzeniu 1–1,5 l/d) i sodu (2–3 g/d), sposoby na pragnienie (lód, cytryna, guma, mniejsza szklanka), uniesienie nóg (poprawia diurezę), pielęgnacja obrzękniętej skóry (zakaz nakłuwania/moczenia), kontrola hipokaliemii po diuretykach.\n3) Brak wiedzy i lęk przed zaostrzeniem → edukacja chorego i rodziny nt. samokontroli, diety (potas 50–90 mmol/d), zakazu używek i objawów alarmowych.'
+  },
+  {
+    q: '4. Zaplanuj opiekę nad pacjentem po koronarografii.',
+    a: '• Ogólna: kontrola tętna, RR, diurezy, wykonanie 12-odprowadzeniowego EKG po zabiegu oraz obserwacja powikłań po kontraście (spadek RR, bradykardia, nudności/wymioty, wysypka, upośledzenie czynności nerek).\n• Dostęp przez tętnicę promieniową: wygodne ułożenie ręki, kontrola opaski uciskowej i stopniowe zwalnianie ucisku (np. co 1 h), zdjęcie opaski po 3 godzinach przy braku krwawienia.\n• Dostęp przez tętnicę udową: leżenie płasko z wyprostowaną kończyną (zakaz zginania → ryzyko krwawienia, krwiaka, tętniaka rzekomego), ocena ukrwienia kończyny i tętna na tętnicy grzbietowej stopy, obserwacja pachwiny, zaburzeń czucia i bólu brzucha.'
+  },
+  {
+    q: '5. Scharakteryzuj objawy zaostrzenia dusznicy bolesnej.',
+    a: 'Zaostrzenie (ostry zespół wieńcowy / niestabilna dławica / zawał) charakteryzuje się silnym bólem w klatce piersiowej (ucisk, rozpieranie, pieczenie) za mostkiem, promieniującym do lewego barku, ramienia, szyi, żuchwy (lub zlokalizowanym w nadbrzuszu w zawale ściany dolnej). W odróżnieniu od stabilnej dławicy: pojawia się często w spoczynku, trwa dłużej i NIE ustępuje w ciągu 5 minut po zaprzestaniu wysiłku ani po podaniu podjęzykowej nitrogliceryny. Często towarzyszą mu: silny lęk przed śmiercią, duszność, nudności, osłabienie i kołatanie serca (u kobiet, cukrzyków i osób >75 r.ż. lub 25–40 r.ż. przebieg bywa nietypowy).'
+  }
+];
+
+// ============================================================================
+// 3. STAN APLIKACJI (THEME, MASTERY 1..7, CLOZE)
+// ============================================================================
+const NOTE_STORAGE = 'interna_notatki_kardiologia_v1';
+let noteState = { theme: 'dark', mastered: [], cloze: false };
+
+function loadNoteState() {
+  try {
+    const saved = localStorage.getItem(NOTE_STORAGE);
+    if (saved) noteState = { ...noteState, ...JSON.parse(saved) };
+  } catch (e) {}
+  applyTheme();
+  applyMasteryUI();
+  applyClozeUI();
+}
+
+function saveNoteState() {
+  try { localStorage.setItem(NOTE_STORAGE, JSON.stringify(noteState)); } catch (e) {}
+}
+
+function applyTheme() {
+  const html = document.documentElement;
+  if (noteState.theme === 'dark') {
+    html.classList.add('dark');
+    document.getElementById('theme-btn').textContent = '☀️';
+  } else {
+    html.classList.remove('dark');
+    document.getElementById('theme-btn').textContent = '🌙';
+  }
+}
+
+function toggleTheme() {
+  noteState.theme = noteState.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveNoteState();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('opacity-0', 'translate-y-4');
+  el.classList.add('opacity-100', 'translate-y-0');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => {
+    el.classList.add('opacity-0', 'translate-y-4');
+    el.classList.remove('opacity-100', 'translate-y-0');
+  }, 2400);
+}
+
+// ============================================================================
+// 4. RENDEROWANIE PLANÓW OPIEKI I PYTAŃ SPRAWDZAJĄCYCH
+// ============================================================================
+function renderAllCarePlans() {
+  const badgeColors = {
+    blue: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
+    teal: 'bg-teal-500/15 text-teal-600 dark:text-teal-400',
+    rose: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+    indigo: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+    amber: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+    emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+  };
+
+  Object.entries(PLANS_BY_SECTION).forEach(([containerId, list]) => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = list.map(p => `
+      <details class="care-plan-item group rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0f172a] overflow-hidden print-break-avoid">
+        <summary class="list-none cursor-pointer p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+          <div class="flex items-start sm:items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-extrabold text-xs flex items-center justify-center shrink-0">${p.num}</span>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider mb-1 ${badgeColors[p.color]}">${p.tag}</span>
+              <div class="font-bold text-xs sm:text-sm leading-snug">${p.title}</div>
+            </div>
+          </div>
+          <span class="text-slate-400 group-open:rotate-180 transition-transform text-sm shrink-0">▼</span>
+        </summary>
+        <div class="px-4 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3 text-xs sm:text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700/70">
+              <span class="text-[10px] font-extrabold uppercase text-teal-600 dark:text-teal-400 block">Diagnoza ICNP®</span>
+              <span class="font-medium text-xs">${p.icnp}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700/70">
+              <span class="text-[10px] font-extrabold uppercase text-indigo-600 dark:text-indigo-400 block">Diagnoza NANDA</span>
+              <span class="font-medium text-xs">${p.nanda}</span>
+            </div>
+          </div>
+          <div>
+            <div class="font-extrabold text-[11px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">🎯 Cele opieki:</div>
+            <ul class="list-disc pl-5 space-y-0.5 text-xs text-slate-700 dark:text-slate-300">
+              ${p.goals.map(g => `<li>${g}</li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <div class="font-extrabold text-[11px] uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">🩺 Działania pielęgniarskie:</div>
+            <ul class="list-disc pl-5 space-y-1 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              ${p.actions.map(a => `<li>${a}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </details>
+    `).join('');
+  });
+}
+
+function toggleSectionPlans(containerId) {
+  const items = document.querySelectorAll(`#${containerId} .care-plan-item`);
+  const anyClosed = Array.from(items).some(d => !d.open);
+  items.forEach(d => d.open = anyClosed);
+}
+
+function renderCheckQuestions() {
+  document.getElementById('check-questions-container').innerHTML = CHECK_QUESTIONS.map(item => `
+    <details class="group rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0f172a] overflow-hidden print-break-avoid">
+      <summary class="list-none cursor-pointer p-4 flex items-center justify-between gap-3 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+        <span class="font-bold text-sm sm:text-base">${item.q}</span>
+        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/15 text-teal-600 dark:text-teal-400 shrink-0 group-open:hidden">Pokaż odpowiedź</span>
+        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0 hidden group-open:inline">Ukryj</span>
+      </summary>
+      <div class="px-4 pb-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line bg-teal-500/5">
+        ${item.a}
+      </div>
+    </details>
+  `).join('');
+}
+
+// ============================================================================
+// 5. TRYB ZAKRYWANIA LICZB (ACTIVE RECALL)
+// ============================================================================
+function toggleClozeMode() {
+  noteState.cloze = !noteState.cloze;
+  saveNoteState();
+  applyClozeUI();
+  showToast(noteState.cloze ? 'Liczby zakryte! Kliknij wartość, aby ją odsłonić.' : 'Wszystkie liczby widoczne.');
+}
+
+function applyClozeUI() {
+  const btn = document.getElementById('cloze-btn');
+  const lbl = document.getElementById('cloze-label');
+  const vals = document.querySelectorAll('.cloze-val');
+
+  if (noteState.cloze) {
+    lbl.textContent = 'Pokaż liczby';
+    btn.classList.add('border-teal-500', 'text-teal-600', 'dark:text-teal-400');
+    vals.forEach(el => {
+      el.classList.add('blur-cloze');
+      el.classList.remove('revealed');
+    });
+  } else {
+    lbl.textContent = 'Zakryj liczby';
+    btn.classList.remove('border-teal-500', 'text-teal-600', 'dark:text-teal-400');
+    vals.forEach(el => el.classList.remove('blur-cloze', 'revealed'));
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('.blur-cloze');
+  if (target) target.classList.toggle('revealed');
+});
+
+// ============================================================================
+// 6. ODHACZANIE OPANOWANYCH DZIAŁÓW (7 SEKCJI)
+// ============================================================================
+function toggleSectionMastery(secNum) {
+  if (noteState.mastered.includes(secNum)) {
+    noteState.mastered = noteState.mastered.filter(n => n !== secNum);
+  } else {
+    noteState.mastered.push(secNum);
+    showToast(`Dział ${secNum} oznaczony jako opanowany ✓`);
+  }
+  saveNoteState();
+  applyMasteryUI();
+}
+
+function applyMasteryUI() {
+  const total = 7;
+  const done = noteState.mastered.length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('mastery-text').textContent = `${done} / ${total}`;
+  document.getElementById('mastery-bar').style.width = `${pct}%`;
+
+  for (let i = 1; i <= total; i++) {
+    const isDone = noteState.mastered.includes(i);
+    const btn = document.getElementById('btn-mastery-' + i);
+    const check = document.getElementById('toc-check-' + i);
+    if (check) check.classList.toggle('hidden', !isDone);
+    if (btn) {
+      if (isDone) {
+        btn.textContent = '✓ Opanowane';
+        btn.className = 'no-print px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 transition';
+      } else {
+        btn.textContent = '☐ Oznacz jako opanowane';
+        btn.className = 'no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition';
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 7. WYSZUKIWARKA LIVE & PASEK POSTĘPU PRZEWIJANIA
+// ============================================================================
+function filterNotes() {
+  const input = document.getElementById('note-search');
+  const q = input.value.trim().toLowerCase();
+  const clearBtn = document.getElementById('clear-search');
+  const status = document.getElementById('search-status');
+  const blocks = document.querySelectorAll('.searchable-block');
+
+  clearBtn.classList.toggle('hidden', !q);
+
+  if (!q) {
+    blocks.forEach(b => b.classList.remove('hidden'));
+    document.querySelectorAll('.care-plan-item').forEach(d => d.classList.remove('hidden'));
+    status.classList.add('hidden');
+    return;
+  }
+
+  let matchedBlocks = 0;
+  blocks.forEach(b => {
+    const match = b.textContent.toLowerCase().includes(q);
+    b.classList.toggle('hidden', !match);
+    if (match) matchedBlocks++;
+  });
+
+  document.querySelectorAll('.care-plan-item').forEach(d => {
+    const m = d.textContent.toLowerCase().includes(q);
+    d.classList.toggle('hidden', !m);
+    if (m) d.open = true;
+  });
+
+  status.classList.remove('hidden');
+  status.textContent = matchedBlocks > 0
+    ? `Znaleziono dopasowania w ${matchedBlocks} sekcjach.`
+    : 'Brak wyników dla podanej frazy.';
+}
+
+function clearSearch() {
+  document.getElementById('note-search').value = '';
+  filterNotes();
+}
+
+window.addEventListener('scroll', () => {
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docH > 0 ? Math.min(100, Math.round((window.scrollY / docH) * 100)) : 0;
+  document.getElementById('read-progress').style.width = pct + '%';
+});
+
+// ============================================================================
+// START
+// ============================================================================
+renderAllCarePlans();
+renderCheckQuestions();
+loadNoteState();
+</script>
+</body>
+</html>

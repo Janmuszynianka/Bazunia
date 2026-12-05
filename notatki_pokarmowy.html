@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notatki: Układ Pokarmowy — InternaQuiz Pro</title>
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Konfiguracja Tailwind: tryb ciemny na klasie oraz font Inter
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Płynne przewijanie, offset pod nagłówek, tryb zakrywania liczb (Active Recall) i druk */
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 88px; }
+    .blur-cloze { filter: blur(6px); user-select: none; transition: filter 0.2s ease; cursor: pointer; }
+    .blur-cloze:hover, .blur-cloze.revealed { filter: blur(0); user-select: auto; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-break-avoid { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-[#0b1120] dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+  <!-- Pasek postępu czytania -->
+  <div class="fixed top-0 left-0 right-0 h-1 z-50 bg-slate-200/50 dark:bg-slate-800/60 no-print">
+    <div id="read-progress" class="h-full bg-gradient-to-r from-amber-500 to-teal-400 transition-all duration-150" style="width: 0%;"></div>
+  </div>
+
+  <!-- GÓRNY PASEK NAWIGACJI -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-[#0b1120]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-[64px] py-2 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & tytuł -->
+      <div class="flex items-center gap-3">
+        <a href="interna.html" title="Powrót do bazy pytań" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-amber-500/20 hover:brightness-110 transition">
+          🍽️
+        </a>
+        <div>
+          <div class="font-extrabold text-base sm:text-lg tracking-tight leading-tight">
+            Interna<span class="text-teal-500">Notatki</span> <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 align-middle ml-1">Rozdział 8</span>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Choroby układu pokarmowego (Gastroenterologia)</div>
+        </div>
+      </div>
+
+      <!-- Przyciski akcji -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="cloze-btn" onclick="toggleClozeMode()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition flex items-center gap-1.5" title="Zakryj kluczowe liczby i klikaj, aby sprawdzać pamięć">
+          <span>🧠</span>
+          <span id="cloze-label">Zakryj liczby</span>
+        </button>
+
+        <button onclick="window.print()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden sm:inline-flex items-center gap-1.5" title="Drukuj lub zapisz jako PDF">
+          <span>🖨️</span>
+          <span>PDF</span>
+        </button>
+
+        <a href="notatki_cukrzyca.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden 2xl:inline-flex items-center gap-1">
+          <span>📘</span><span>Cukrzyca</span>
+        </a>
+        <a href="notatki_endokryny.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden 2xl:inline-flex items-center gap-1">
+          <span>🧬</span><span>Endokryny</span>
+        </a>
+        <a href="notatki_kardiologia.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden 2xl:inline-flex items-center gap-1">
+          <span>❤️</span><span>Kardio</span>
+        </a>
+        <a href="notatki_moczowy.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden xl:inline-flex items-center gap-1">
+          <span>💧</span><span>Moczowy</span>
+        </a>
+        <a href="notatki_oddechowy.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden xl:inline-flex items-center gap-1">
+          <span>🫁</span><span>Oddechowy</span>
+        </a>
+
+        <a href="interna.html" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-teal-500 to-sky-600 text-white shadow-md shadow-teal-500/20 hover:brightness-110 transition inline-flex items-center gap-1.5">
+          <span>📝</span>
+          <span>Quiz</span>
+        </a>
+
+        <button id="theme-btn" onclick="toggleTheme()" class="w-9 h-9 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center hover:border-teal-500 transition text-base" title="Zmień motyw jasny/ciemny">
+          ☀️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GŁÓWNY KONTENER -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEWY SIDEBAR: SZUKAJ + POSTĘP + SPIS TREŚCI -->
+    <aside class="lg:col-span-3 lg:sticky lg:top-24 space-y-4 no-print">
+      <!-- Wyszukiwarka na żywo -->
+      <div class="bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <label for="note-search" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Szukaj w notatkach</label>
+        <div class="relative">
+          <input id="note-search" type="text" oninput="filterNotes()" placeholder="np. H. pylori, ERCP, Kierst, OZT, WZW..." class="w-full rounded-xl bg-slate-100 dark:bg-[#0f172a] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm outline-none focus:border-teal-500 transition" />
+          <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-rose-400 px-1.5 py-0.5">✕</button>
+        </div>
+        <div id="search-status" class="text-xs text-slate-500 dark:text-slate-400 mt-2 hidden"></div>
+      </div>
+
+      <!-- Postęp opanowania rozdziału -->
+      <div class="bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Opanowane działy</span>
+          <span id="mastery-text" class="text-xs font-extrabold text-teal-600 dark:text-teal-400">0 / 8</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="mastery-bar" class="h-full bg-gradient-to-r from-amber-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Odhaczaj przerobione działy — postęp zapisuje się lokalnie.</p>
+      </div>
+
+      <!-- Spis treści -->
+      <nav class="bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2.5 py-1.5">Spis treści</div>
+        <ul class="space-y-1 text-xs sm:text-sm font-semibold">
+          <li><a href="#sec-numbers" class="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>⚡ Ściąga liczb & norm</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400">TOP</span></a></li>
+          <li><a href="#sec-zoladek" class="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>1. Żołądek & Wrzody (8.1)</span><span id="toc-check-1" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-jelita" class="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>2. WZJG & Crohn (8.2)</span><span id="toc-check-2" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-uchylki" class="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>3. Uchyłkowatość (8.3)</span><span id="toc-check-3" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-trzustka" class="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>4. Trzustka OZT/PZT (8.4)</span><span id="toc-check-4" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-watroba" class="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>5. Pęcherzyk & Wątroba (8.5–8.6)</span><span id="toc-check-5" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-diety" class="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>6. Diety & Edukacja (8.7)</span><span id="toc-check-6" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-badania" class="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>7. Badania diagn. (8.8)</span><span id="toc-check-7" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+          <li><a href="#sec-pytania" class="flex items-center justify-between px-3 py-1.5 rounded-xl hover:bg-teal-500/10 hover:text-teal-500 transition"><span>8. Pytania sprawdzające (5)</span><span id="toc-check-8" class="text-xs text-emerald-500 hidden">✓</span></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- PRAWA KOLUMNA: TREŚĆ NOTATEK -->
+    <main class="lg:col-span-9 space-y-8">
+
+      <!-- HERO -->
+      <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-amber-600/15 via-orange-600/10 to-teal-600/10 border border-amber-500/30 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-700 dark:text-amber-300">Pielęgniarstwo Internistyczne</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Rozdział 8</span>
+          <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300">23 plany opieki ICNP/NANDA</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Opieka pielęgniarska nad osobami z chorobami układu pokarmowego</h1>
+        <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">
+          Kompletne opracowanie rozdziału (D. Talarska, M. Strugała): zapalenie i wrzody żołądka/dwunastnicy, WZJG i choroba Leśniowskiego-Crohna, uchyłkowatość, OZT i PZT, zapalenie pęcherzyka żółciowego, WZW i marskość wątroby, pełna dietoterapia oraz 7 badań diagnostycznych.
+        </p>
+
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="rounded-xl bg-white/80 dark:bg-[#111a2e]/80 border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="font-extrabold text-amber-600 dark:text-amber-400 mb-1">🍽️ Przewód pokarmowy</div>
+            Zapalenie/wrzody żołądka i dwunastnicy (H. pylori), WZJG, Crohn, uchyłki jelita grubego.
+          </div>
+          <div class="rounded-xl bg-white/80 dark:bg-[#111a2e]/80 border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="font-extrabold text-rose-600 dark:text-rose-400 mb-1">🔥 Narządy miąższowe</div>
+            OZT/PZT, pęcherzyk żółciowy, WZW A–E, marskość wątroby, żylaki przełyku, encefalopatia.
+          </div>
+          <div class="rounded-xl bg-white/80 dark:bg-[#111a2e]/80 border border-slate-200 dark:border-slate-700/70 p-3">
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 mb-1">🥗 Diety & Endoskopia</div>
+            Dietoterapia (w tym zasady Kiersta, białko w marskości) oraz gastroskopia, kolonoskopia, ERCP, kał, USG, TK.
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 0: ŚCIĄGA LICZBOWA NA EGZAMIN -->
+      <!-- ================================================================== -->
+      <section id="sec-numbers" class="searchable-block bg-white dark:bg-[#152038] border border-amber-500/40 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400">MUST-KNOW NA KOLOSA</span>
+            <h2 class="text-xl font-extrabold mt-1">⚡ Szybka ściąga liczb, diet i czasów badań gastrologicznych</h2>
+          </div>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Kliknij „🧠 Zakryj liczby” na górze, aby przetestować pamięć!</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Choroba wrzodowa & H. pylori</div>
+            <div class="font-extrabold text-amber-600 dark:text-amber-400 text-base mt-0.5">Dwunastnica <span class="cloze-val">75–95%</span> • Żołądek <span class="cloze-val">~70%</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Eradykacja <span class="cloze-val font-bold">10–14 d</span> (~<span class="cloze-val font-bold">85%</span>) • Ból: żołądek <span class="cloze-val font-bold">1–2 h</span> / dwunastnica <span class="cloze-val font-bold">2–3 h</span> po</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Ostre zapalenie żołądka & Nieżyt</div>
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 text-base mt-0.5">Głodówka <span class="cloze-val">24–48 h</span> • płyny <span class="cloze-val">~100 ml/h</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Nadkwaśność: mleko ≤<span class="cloze-val font-bold">0,7–1 l/d</span> • białko <span class="cloze-val font-bold">1,2–1,5 g/kg</span> • soki <span class="cloze-val font-bold">1:4</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">IBD (WZJG/Crohn) & Uchyłki</div>
+            <div class="font-extrabold text-indigo-600 dark:text-indigo-400 text-base mt-0.5">WZJG: do <span class="cloze-val">20</span> stolców/d • GKS: Wit D <span class="cloze-val">1000 j.</span> + Ca <span class="cloze-val">1000 mg</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Uchyłki: otręby <span class="cloze-val font-bold">1–2 → 6–10 łyżek/d</span> • odstęp od leków <span class="cloze-val font-bold">2 h</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">OZT & PZT — żywienie i tłuszcz</div>
+            <div class="font-extrabold text-rose-600 dark:text-rose-400 text-base mt-0.5">OZT: ścisła <span class="cloze-val">2–3 dni</span> • zgłębnik <span class="cloze-val">500–2000 ml/d</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">PZT: <span class="cloze-val font-bold">2500–3000 kcal</span> • tłuszcz ≤<span class="cloze-val font-bold">60–89 g</span> (biegunka <span class="cloze-val font-bold">≤50 g</span>)</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">WZW & Marskość wątroby</div>
+            <div class="font-extrabold text-emerald-600 dark:text-emerald-400 text-base mt-0.5">WZW B wylęganie: <span class="cloze-val">30–180 dni</span> • C: <span class="cloze-val">20–25 lat</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">HAV/HEV zdrowienie <span class="cloze-val font-bold">4–8 tyg.</span> • Wodobrzusze: NaCl <span class="cloze-val font-bold">≤1 g/d</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Białko w chorobach wątroby (KLUCZ!)</div>
+            <div class="font-extrabold text-amber-600 dark:text-amber-400 text-base mt-0.5">Wyrównana: <span class="cloze-val">1,2–1,5</span> • Przedśpiącz.: <span class="cloze-val">0,6–0,7</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Encefalopatia: <span class="cloze-val font-bold">0,2–0,5 g/kg</span> (roślinne!) • <span class="cloze-val font-bold">1600–2000 kcal</span></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Gastroskopia & ERCP</div>
+            <div class="font-extrabold text-blue-600 dark:text-blue-400 text-base mt-0.5">Na czczo <span class="cloze-val">6–8 h</span> • po badaniu <span class="cloze-val">2 h</span> bez jedz./picia</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ERCP: czopek NLPZ <span class="cloze-val font-bold">30 min</span> przed • kaniula na <strong>prawą</strong> rękę!</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Kolonoskopia & Badanie kału</div>
+            <div class="font-extrabold text-indigo-600 dark:text-indigo-400 text-base mt-0.5">Kolono: płynna <span class="cloze-val">1–2 d</span> • po: <span class="cloze-val">2 h</span> • krew do <span class="cloze-val">2 d</span></div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kał: dostarczyć <span class="cloze-val font-bold">30–60 min</span> • krew utajona: <span class="cloze-val font-bold">3 d</span> bez mięsa!</div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">USG & TK jamy brzusznej</div>
+            <div class="font-extrabold text-teal-600 dark:text-teal-400 text-base mt-0.5">USG: na czczo <span class="cloze-val">8–12 h</span> (pęcherz: <span class="cloze-val">500 ml</span>)</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">TK jamy brzusznej: bez jedzenia i picia <span class="cloze-val font-bold">12 godzin</span>!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 1: 8.1. ZAPALENIE I CHOROBA WRZODOWA ŻOŁĄDKA I DWUNASTNICY -->
+      <!-- ================================================================== -->
+      <section id="sec-zoladek" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">8.1 • Górny odcinek p. pokarmowego</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">1. Zapalenie i Choroba wrzodowa żołądka i dwunastnicy</h2>
+          </div>
+          <button onclick="toggleSectionMastery(1)" id="btn-mastery-1" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <!-- Zapalenie żołądka -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-sm text-amber-600 dark:text-amber-400">Zapalenie błony śluzowej żołądka (Ostre i Przewlekłe)</h3>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Ostre:</strong> alkohol, ASA/NLPZ, infekcje (<em>H. pylori</em>, wirusy, grzyby), zatrucia (gronkowce, paciorkowce, <em>Proteus, E. coli</em>), stres, oparzenia, kwasica. Objawy: ból i ucisk w dołku podsercowym, wymioty (+ biegunka → odwodnienie); w krwotocznym ryzyko zapaści!</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Przewlekłe (klasyfikacja ABC oraz z Sydney):</strong> <em>H. pylori</em>, autoimmunologia (typ A → suplementacja <strong>wit. B12 pozajelitowo</strong>!), leki i żółć. Objawy niecharakterystyczne: pełność, bóle w nadbrzuszu, wzdęcia, niedokrwistość; nasilają się po tłustym/pikantnym i w stresie.</p>
+          </div>
+
+          <!-- Choroba wrzodowa -->
+          <div class="p-4 rounded-xl bg-amber-500/5 border border-amber-500/25 space-y-2">
+            <h3 class="font-extrabold text-sm text-orange-600 dark:text-orange-400">Wrzód żołądka i dwunastnicy</h3>
+            <p class="text-slate-700 dark:text-slate-300">Ograniczony ubytek sięgający <strong>poza blaszkę mięśniową</strong>. Główna przyczyna: <strong><em>Helicobacter pylori</em></strong> (<span class="cloze-val font-bold">75–95%</span> dwunastnica, <span class="cloze-val font-bold">~70%</span> żołądek). Inne: NLPZ (+ GKS), bisfosfoniany, stres (oparzenia, urazy OUN), tytoń, alkohol, <strong>grupa krwi 0</strong>, marskość, PChN.</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Wrzód żołądka:</strong> ból w nadbrzuszu/dołku podsercowym <strong><span class="cloze-val">1–2 h</span> po posiłku</strong> + zgaga i odbijania.</li>
+              <li><strong>Wrzód dwunastnicy:</strong> <strong>bóle głodowe</strong> (nocne, na prawo od pępka), <strong>łagodnieją po posiłku</strong>, wracają po <strong class="cloze-val">2–3 h</strong>!</li>
+              <li><strong>Powikłania:</strong> perforacja, krwawienie, zwężenie odźwiernika, penetracja.</li>
+              <li><strong>Diagnostyka & Eradykacja:</strong> gastroskopia z wycinkiem, test oddechowy mocznikowy, antygeny w kale, serologia. Leczenie: <strong>terapia poczwórna bez bizmutu</strong> (esomeprazol/PPI + klarytromycyna + amoksycylina + metronidazol) przez <strong class="cloze-val">10–14 dni</strong> (skuteczność <span class="cloze-val font-bold">~85%</span>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — Zapalenie żołądka (4) & Wrzód (3)</h3>
+            <button onclick="toggleSectionPlans('plans-zoladek')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-zoladek" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 2: 8.2. CHOROBY ZAPALNE JELIT (IBD) -->
+      <!-- ================================================================== -->
+      <section id="sec-jelita" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">8.2 • Nieswoiste choroby zapalne jelit (IBD)</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">2. Wrzodziejące zapalenie jelita grubego & Choroba Leśniowskiego-Crohna</h2>
+          </div>
+          <button onclick="toggleSectionMastery(2)" id="btn-mastery-2" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <!-- WZJG -->
+          <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/25 space-y-2">
+            <h3 class="font-extrabold text-sm text-rose-600 dark:text-rose-400">Wrzodziejące zapalenie jelita grubego (WZJG)</h3>
+            <p class="text-slate-700 dark:text-slate-300">Przewlekłe, <strong>rozlane</strong> zapalenie <strong>błony śluzowej i podśluzowej</strong> jelita grubego — zaczyna się w <strong>odbytnicy</strong> i szerzy ciągle na okrężnicę.</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Objawy:</strong> <strong>krwisto-śluzowa biegunka</strong> (w aktywnym rzucie nawet do <strong class="cloze-val">20 wypróżnień/dobę</strong>!), bóle brzucha, bolesne parcia, anemia, spadek masy, obrzęki. Ciężki rzut = hospitalizacja!</li>
+              <li><strong>Leczenie:</strong> aminosalicylany, GKS, immunosupresja, leki biologiczne, poprawa stanu odżywienia.</li>
+            </ul>
+          </div>
+
+          <!-- Crohn -->
+          <div class="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/25 space-y-2">
+            <h3 class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">Choroba Leśniowskiego-Crohna</h3>
+            <p class="text-slate-700 dark:text-slate-300">Przewlekłe, <strong>pełnościenne</strong> zapalenie mogące zająć <strong>cały przewód pokarmowy (od jamy ustnej do odbytnicy)</strong>, najczęściej <strong>jelito kręte</strong>.</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Objawy:</strong> biegunka (<strong>zwykle BEZ krwi</strong>), bóle brzucha, gorączka, wychudzenie (zespół złego wchłaniania), <strong>przetoki, szczeliny, ropnie, zwężenia/niedrożność</strong>, guzy zapalne + objawy pozajelitowe (skóra, stawy, drogi żółciowe).</li>
+              <li><strong>Diagnostyka & Leczenie:</strong> ileokolonoskopia, rektoskopia, kapsułka, enteroskopia, USG/TK/MR; terapia żywieniowa, GKS, immunosupresja, biologia, antybiotyki.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — Choroby zapalne jelit (2)</h3>
+            <button onclick="toggleSectionPlans('plans-jelita')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-jelita" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 3: 8.3. UCHYŁKOWATOŚĆ JELITA GRUBEGO -->
+      <!-- ================================================================== -->
+      <section id="sec-uchylki" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">8.3 • Choroba cywilizacyjna jelita grubego</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">3. Uchyłkowatość jelita grubego</h2>
+          </div>
+          <button onclick="toggleSectionMastery(3)" id="btn-mastery-3" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
+          <div><strong>Istota i przyczyny:</strong> drobne przepukliny błony śluzowej przez mięśniówkę okrężnicy (głównie po <strong class="cloze-val">60 r.ż.</strong>). Główne przyczyny: <strong>dieta ubogoresztkowa</strong> i mała aktywność fizyczna (↑ciśnienie wewnątrzjelitowe). Często bezobjawowe.</div>
+          <div><strong>Objawy:</strong> bóle w <strong>lewym dole biodrowym</strong> (esica) lub prawym podbrzuszu (kątnica) — <strong>nasilają się po jedzeniu, maleją po wypróżnieniu</strong>; wzdęcia, zaparcia (lub naprzemienne).</div>
+          <div><strong>Powikłania:</strong> zapalenie uchyłków (gorączka → zapalenie otrzewnej), subokluzja, niedrożność, przetoki, ropień śródbrzuszny, krwotok jelitowy. <strong>Leczenie:</strong> niepowikłane — regulacja wypróżnień, leki rozkurczowe, paracetamol; w zapaleniu — <strong>dieta ścisła i antybiotyki</strong>.</div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — Uchyłkowatość (3)</h3>
+            <button onclick="toggleSectionPlans('plans-uchylki')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-uchylki" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 4: 8.4. CHOROBY TRZUSTKI (OZT I PZT) -->
+      <!-- ================================================================== -->
+      <section id="sec-trzustka" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">8.4 • Pankreatologia</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">4. Ostre (OZT) i Przewlekłe (PZT) zapalenie trzustki</h2>
+          </div>
+          <button onclick="toggleSectionMastery(4)" id="btn-mastery-4" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <!-- OZT -->
+          <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/30 space-y-2">
+            <h3 class="font-extrabold text-sm text-rose-600 dark:text-rose-400">Ostre zapalenie trzustki (OZT — odwracalne)</h3>
+            <p class="text-slate-700 dark:text-slate-300">Postać obrzękowa lub martwicza. <strong>Główne przyczyny:</strong> <strong>kamica dróg żółciowych</strong> i <strong>alkoholizm</strong> (rzadziej ERCP, GKS, urazy).</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Objawy:</strong> nagły, silny <strong>opasujący ból w nadbrzuszu środkowym</strong> (promieniuje na wszystkie strony), wymioty <strong>nieprzynoszące ulgi</strong>, gorączka, tachykardia, hipotensja (hipowolemia/wstrząs), wzmożone napięcie powłok, <strong>brak perystaltyki</strong>, żółtaczka.</li>
+              <li><strong>Lab & Leczenie:</strong> <strong>↑lipaza we krwi, ↑amylaza we krwi i moczu</strong>, leukocytoza, ↑CRP, ALT/AST/GGT. Leczenie: <strong>dieta ścisła (<span class="cloze-val">2–3 d</span>)</strong>, intensywne nawadnianie i.v., analgezja; w ciężkim OZT żywienie dojelitowe przez <strong>zgłębnik nosowo-jelitowy (<span class="cloze-val">500–2000 ml/d</span>)</strong> lub pozajelitowe.</li>
+            </ul>
+          </div>
+
+          <!-- PZT -->
+          <div class="p-4 rounded-xl bg-amber-500/5 border border-amber-500/30 space-y-2">
+            <h3 class="font-extrabold text-sm text-amber-600 dark:text-amber-400">Przewlekłe zapalenie trzustki (PZT — nieodwracalny zanik)</h3>
+            <p class="text-slate-700 dark:text-slate-300">Zastępowanie miąższu tkanką łączną → upośledzenie czynności <strong>zewnątrz- i wewnątrzwydzielniczej</strong>. Przyczyny: alkohol, tytoń, niedobory białka, hipertriglicerydemia, leki (GKS, ACE, statyny).</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Objawy:</strong> ciągły ból promieniujący do pleców (nasila się po posiłku, ulgę przynoszą opioidy i <strong>pozycja siedząca z pochyleniem do przodu</strong>), <strong>biegunka tłuszczowa</strong>, wyniszczenie, <strong>cukrzyca</strong>.</li>
+              <li><strong>Leczenie:</strong> bezwzględna abstynencja, rzucenie palenia, <strong>suplementacja enzymów trzustkowych w trakcie/połowie posiłku</strong>, analgezja: <strong>paracetamol i tramadol</strong> (unikać NLPZ!).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — OZT (2) & PZT (3)</h3>
+            <button onclick="toggleSectionPlans('plans-trzustka')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-trzustka" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 5: 8.5. PĘCHERZYK ŻÓŁCIOWY & 8.6. WĄTROBA -->
+      <!-- ================================================================== -->
+      <section id="sec-watroba" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">8.5 & 8.6 • Drogi żółciowe i Hepatologia</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">5. Pęcherzyk żółciowy, WZW (A–E) i Marskość wątroby</h2>
+          </div>
+          <button onclick="toggleSectionMastery(5)" id="btn-mastery-5" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <!-- Pęcherzyk -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-sm text-amber-600 dark:text-amber-400">8.5. Zapalenie pęcherzyka żółciowego</h3>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Ostre:</strong> zaklinowanie kamienia w przewodzie pęcherzykowym → nagła kolka w <strong>prawym podżebrzu</strong> (często po tłustym posiłku i alkoholu), gorączka z dreszczami, wymioty, ↑CRP/leukocytoza (żółtaczka, gdy złóg w PŻW). Leczenie: dieta ścisła (1 doba), leżenie, płyny i.v., rozkurczowe/p-bólowe; poprawa po <strong class="cloze-val">~3 d</strong>, zdrowienie po <strong class="cloze-val">7 d</strong>.</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Przewlekłe:</strong> łagodne pobolewania po posiłkach + napady kolki; często kończy się operacją (cholecystektomia).</p>
+          </div>
+
+          <!-- WZW -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">8.6. WZW (HAV, HBV, HCV, HDV, HEV)</h3>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Pokarmowe (nie przechodzą w przewlekłe):</strong> <strong>HAV i HEV</strong> (zdrowienie <span class="cloze-val font-bold">4–8 tyg.</span>; <strong>HEV groźny w ciąży</strong> → ostra niewydolność!).</li>
+              <li><strong>Pozajelitowe:</strong> <strong>HBV</strong> (wylęganie <span class="cloze-val font-bold">30–180 d</span>), <strong>HCV</strong> (zwykle bezobjawowe, ujawnia się po <span class="cloze-val font-bold">20–25 latach</span>!), <strong>HDV</strong> (wyłącznie koinfekcja z HBV).</li>
+              <li><strong>Przebieg:</strong> <span class="cloze-val font-bold">2/3</span> bezobjawowo! Gdy objawy: rzekomogrypowe → w fazie żółtaczki <strong>ciemny mocz, odbarwione stolce i poprawa samopoczucia</strong>!</li>
+            </ul>
+          </div>
+
+          <!-- Marskość -->
+          <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/25 space-y-2">
+            <h3 class="font-extrabold text-sm text-rose-600 dark:text-rose-400">Marskość wątroby (progresja ~20 lat)</h3>
+            <p class="text-slate-700 dark:text-slate-300">Włóknienie + guzki regeneracyjne → niewydolność wątroby + nadciśnienie wrotne:</p>
+            <ul class="list-disc pl-4 space-y-0.5 text-slate-700 dark:text-slate-300">
+              <li><strong>„Głowa meduzy”</strong> (krążenie oboczne), pajączki naczyniowe, rumień dłoni i stóp</li>
+              <li>Żółtaczka, uporczywy świąd skóry, <strong>wodobrzusze</strong></li>
+              <li>Skaza krwotoczna (↓protrombina), <strong>żylaki przełyku</strong> (często 1. pewny objaw = krwotok!)</li>
+              <li>Późne: <strong>encefalopatia / śpiączka wątrobowa</strong> (↑amoniak), rak pierwotny wątroby.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Plany opieki ICNP® / NANDA — Pęcherzyk (1) & Wątroba / Marskość (5)</h3>
+            <button onclick="toggleSectionPlans('plans-watroba')" class="no-print text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline">Rozwiń / Zwiń</button>
+          </div>
+          <div id="plans-watroba" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 6: 8.7. DIETOTERAPIA I EDUKACJA (8 JEDNOSTEK) -->
+      <!-- ================================================================== -->
+      <section id="sec-diety" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">8.7 • Kompendium żywienia w gastrologii</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">6. Dietoterapia i Zalecenia edukacyjne (8 chorób)</h2>
+          </div>
+          <button onclick="toggleSectionMastery(6)" id="btn-mastery-6" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <!-- 8.7.1 + 8.7.2 -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-sm text-amber-600 dark:text-amber-400">8.7.1–8.7.2. Ostre zapalenie & Przewlekły nieżyt żołądka</h3>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Ostre zapalenie:</strong> głodówka <strong class="cloze-val">24–48 h</strong> + ~<strong class="cloze-val">100 ml/h</strong> płynów (woda, gorzka herbata, rumianek/mięta + szczypta soli przy wymiotach) → kleik, soki rozcieńczone <strong class="cloze-val">1:4</strong> (<strong>bez jabłkowego</strong> — fermentuje!) → po <strong class="cloze-val">2–3 d</strong> sucharki, gotowane jabłko, chude mięso → przez <strong class="cloze-val">2 tyg.</strong> lekkostrawna.</li>
+              <li><strong>Nadkwaśność (hamować HCl):</strong> ograniczyć mocne rosoły, kawę, alkohol, gazowane, ostre i błonnik; białko <strong class="cloze-val">1,2–1,5 g/kg</strong>; mleko max <strong class="cloze-val">0,7–1 l/d</strong> (nadmiar Ca pobudza gastrynę!); tłuszcze roślinne (<strong class="cloze-val">30%</strong> energii) i słabe cukry hamują HCl; 5 chłodnych/papkowatych porcji.</li>
+              <li><strong>Niedokwaśność (umiarkowanie pobudzać):</strong> potrawy aromatyczne, czyste zupy, barszcz kiszony, soki z kiszonej kapusty/ogórków/pomidorów; <strong>nie pić dużo podczas jedzenia</strong> (nie rozcieńczać HCl); wyeliminować tłuszcze zwierzęce (hamują HCl!) i błonnik.</li>
+            </ul>
+          </div>
+
+          <!-- 8.7.3 Choroba wrzodowa + Kierst -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-sm text-orange-600 dark:text-orange-400">8.7.3. Choroba wrzodowa & Zalecenia Kiersta</h3>
+            <p class="text-slate-700 dark:text-slate-300"><strong>3 etapy diety:</strong> I zaostrzenie → II osłabienie objawów → III remisja (jak w nadkwaśności + witaminy A, B2, B12, C 80 mg, E, kw. pantotenowy).</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Zasady Kiersta:</strong> częste małe regularne posiłki, powolne dokładne żucie bez pośpiechu, unikanie ciężkostrawnych/wzdymających, <strong>kolacja <span class="cloze-val">2 h</span> przed snem</strong>, odpowiedni sen, brak alkoholu i papierosów, umiarkowane płyny podczas jedzenia, urozmaicenie oraz <strong>zakaz czytania, telefonu, rozmów i TV podczas posiłku!</strong></p>
+          </div>
+
+          <!-- 8.7.4 IBD + 8.7.5 Uchyłki -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">8.7.4. IBD & 8.7.5. Uchyłki jelita grubego</h3>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>IBD (WZJG/Crohn):</strong> suplementacja białka, elektrolitów, <strong>B12, A/D/E/K, Ca, Fe</strong> (+ <strong>cynk</strong> i dieta <strong>ubogoresztkowa</strong> w Crohnie ze zwężeniami). Ograniczyć błonnik, kapustę, mleko, drożdże, kukurydzę, banany, pomidory, jaja, wino; zalecane probiotyki; rzucenie palenia! Przy GKS: <strong>wit. D <span class="cloze-val">1000 j./d</span> + Ca <span class="cloze-val">1000 mg/d</span></strong> (osteoporoza).</li>
+              <li><strong>Uchyłki:</strong> stopniowa <strong>dieta bogatobłonnikowa</strong> — zacząć od <strong class="cloze-val">1–2 łyżek</strong> otrąb/d, zwiększać co tydzień o 2 łyżki aż do <strong class="cloze-val">6–10 łyżek/d</strong> (+ kefir/jogurt, warzywa, owoce). <strong>KLUCZ: zachować <span class="cloze-val">2-godzinny</span> odstęp między błonnikiem a lekami!</strong></li>
+            </ul>
+          </div>
+
+          <!-- 8.7.6 Trzustka + 8.7.7 Pęcherzyk + 8.7.8 Wątroba -->
+          <div class="p-4 rounded-xl bg-teal-500/5 border border-teal-500/25 space-y-2">
+            <h3 class="font-extrabold text-sm text-teal-600 dark:text-teal-400">8.7.6–8.7.8. Trzustka, Pęcherzyk & Wątroba</h3>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Trzustka (PZT):</strong> 0% alkoholu/tytoniu, <strong class="cloze-val">2500–3000 kcal</strong>, 5–7 małych posiłków, bogatobiałkowa, niskotłuszczowa (<strong class="cloze-val">≤60–89 g/d</strong>, biegunka tłuszczowa <strong class="cloze-val">≤50 g/d</strong>), wit. A/D/E/K. <strong>Enzymy brać W POŁOWIE posiłku!</strong> Unikać dużego błonnika (hamuje enzymy!).</li>
+              <li><strong>Pęcherzyk:</strong> w ostrym głodówka 1 doba + i.v.; w przewlekłym 0% alkoholu, 5–6 małych niskotłuszczowych bogatobiałkowych posiłków.</li>
+              <li><strong>Wątroba:</strong> leżenie w łóżku (<strong>najlepsze ukrwienie wątroby!</strong>), 0% alkoholu, węglowodany <strong class="cloze-val">70%</strong>, tłuszcze <strong class="cloze-val">≤1 g/kg</strong> (żółtaczka <span class="cloze-val font-bold">0,6–0,8</span>). <strong>Białko:</strong> wyrównana/rekonwalescencja <strong class="cloze-val">1,2–1,5 g/kg</strong> (90–120 g) → przedśpiączkowy <strong class="cloze-val">0,6–0,7 g/kg</strong> (50–60 g, w 50–75% zwierzęce; przy nietolerancji BCAA: leucyna, izoleucyna, walina) → <strong>encefalopatia <span class="cloze-val">0,2–0,5 g/kg</span> (preferowane roślinne!)</strong>. Profilaktyka WZW: higiena + szczepienia p/WZW A i B.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 7: 8.8. SPECJALISTYCZNE BADANIA DIAGNOSTYCZNE (7) -->
+      <!-- ================================================================== -->
+      <section id="sec-badania" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400">8.8 • Przygotowanie i opieka po badaniu</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">7. Specjalistyczne badania układu pokarmowego (7 procedur)</h2>
+          </div>
+          <button onclick="toggleSectionMastery(7)" id="btn-mastery-7" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <!-- Gastroskopia -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <h3 class="font-extrabold text-sm text-amber-600 dark:text-amber-400">8.8.1. Gastroskopia (~30 min)</h3>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Przed:</strong> zgoda, na czczo bez jedzenia i picia <strong class="cloze-val">6–8 h</strong>, wyjąć protezy zębowe, okulary i soczewki; znieczulenie tylnej ściany gardła <strong>lidokainą w sprayu</strong> (wywiad alergiczny!); ułożenie <strong>na lewym boku</strong>, spokojny oddech i połykanie przy wprowadzaniu.</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Po:</strong> zakaz jedzenia i picia przez <strong class="cloze-val">2 godziny</strong> (powrót odruchu połykania!); po wycinku najpierw <strong>tylko chłodne płyny</strong>! Czkawka/odbijanie/pełność są fizjologiczne (powietrze). Alarm: ból przy połykaniu, duszność, świeża krew!</p>
+          </div>
+
+          <!-- Kolonoskopia & Sigmoidoskopia -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <h3 class="font-extrabold text-sm text-indigo-600 dark:text-indigo-400">8.8.2–8.8.3. Kolonoskopia & Sigmoidoskopia</h3>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Kolonoskopia (całe jelito grube + koniec cienkiego):</strong> dieta płynna <strong class="cloze-val">1–2 dni</strong> przed; dzień przed środek przeczyszczający do czystego płynu (w zaparciach <strong>Enema</strong> wieczorem/rano); rano wkłucie i.v., krew (morfologia, krzepnięcie, elektrolity), jednorazowa piżama, oddać mocz. Po: odpoczynek, parametry, <strong class="cloze-val">~2 h</strong> bez jedzenia/picia, płyny i.v.; do <strong class="cloze-val">2 dni</strong> możliwe niewielkie krwawienie po polipektomii/wycinku.</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Sigmoidoskopia (odbytnica, esica, część zstępnicy):</strong> bezbolesna — <strong>NIE wymaga znieczulenia!</strong> Przed: wlewka z <strong>roztworu fosforanów</strong>, na czczo w dniu badania, oddać mocz, wkłucie i.v.</p>
+          </div>
+
+          <!-- ERCP -->
+          <div class="p-4 rounded-xl bg-rose-500/5 border border-rose-500/30 space-y-1.5">
+            <h3 class="font-extrabold text-sm text-rose-600 dark:text-rose-400">8.8.5. ERCP (ECPW — brodawka Vatera / drogi żółciowe)</h3>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Przed:</strong> zgoda, na czczo <strong class="cloze-val">6–8 h</strong>, wyjąć protezy/okulary/soczewki, znieczulenie gardła. <strong class="cloze-val">~30 min</strong> przed podać <strong>czopek z NLPZ</strong> (profilaktyka OZT!). <strong>UWAGA EGZAMIN: kaniulę i.v. założyć na PRAWĄ rękę/przedramię</strong> (pacjent leży na lewym boku do przejścia do dwunastnicy!).</p>
+            <p class="text-slate-700 dark:text-slate-300"><strong>Po:</strong> opieka jak po gastroskopii/kolonoskopii + <strong>ocena oddawania moczu!</strong> (siarczan atropiny podawany na rozluźnienie dwunastnicy może wywołać <strong>zatrzymanie moczu</strong>!).</p>
+          </div>
+
+          <!-- Kał, USG, TK -->
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 space-y-1.5">
+            <h3 class="font-extrabold text-sm text-teal-600 dark:text-teal-400">8.8.4 & 8.8.6–8.8.7. Badanie kału, USG & TK brzucha</h3>
+            <ul class="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-300">
+              <li><strong>Kał (mikroskopowe/kalprotektyna, chemiczne, posiew/C. difficile):</strong> na <strong>krew utajoną</strong> <strong class="cloze-val">3 dni</strong> dieta bogatoresztkowa <strong>bez mięsa</strong>; na <strong>tłuszcze</strong> (zbiórka 3 d) ubogotłuszczowa; bez przeczyszczających/ASA/alkoholu; dostarczyć w <strong class="cloze-val">30–60 min</strong> (lub lodówka — <strong>WYJĄTEK: próbki na pasożyty NIE mogą być chłodzone!</strong>).</li>
+              <li><strong>USG brzucha:</strong> na czczo <strong class="cloze-val">8–12 h</strong>, leki p/gazom w przeddzień; do oceny pęcherza wypić <strong class="cloze-val">500 ml</strong>.</li>
+              <li><strong>TK jamy brzusznej:</strong> na czczo bez jedzenia i picia <strong class="cloze-val">12 h</strong>, kaniula i.v., zdjąć metal, oddać mocz, zapytać o klaustrofobię; obserwacja uczulenia na kontrast; po badaniu zwiększyć płyny!</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- SEKCJA 8: PYTANIA SPRAWDZAJĄCE (5 Z KOŃCA ROZDZIAŁU) -->
+      <!-- ================================================================== -->
+      <section id="sec-pytania" class="searchable-block bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-600 dark:text-teal-400">Powtórka z końca rozdziału</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">8. Pytania sprawdzające (5 otwartych z wzorcem)</h2>
+          </div>
+          <button onclick="toggleSectionMastery(8)" id="btn-mastery-8" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition">☐ Oznacz jako opanowane</button>
+        </div>
+
+        <div id="check-questions-container" class="space-y-3"></div>
+      </section>
+
+      <!-- STOPKA -->
+      <footer class="text-center text-xs text-slate-500 dark:text-slate-400 pt-2 pb-10 no-print">
+        InternaNotatki • Rozdział 8: Układ pokarmowy •
+        <a href="notatki_cukrzyca.html" class="text-teal-500 font-bold hover:underline">Cukrzyca</a> •
+        <a href="notatki_endokryny.html" class="text-indigo-500 font-bold hover:underline">Endokryny</a> •
+        <a href="notatki_kardiologia.html" class="text-rose-500 font-bold hover:underline">Kardio</a> •
+        <a href="notatki_moczowy.html" class="text-sky-500 font-bold hover:underline">Moczowy</a> •
+        <a href="notatki_oddechowy.html" class="text-cyan-500 font-bold hover:underline">Oddechowy</a> •
+        <a href="interna.html" class="text-amber-500 font-bold hover:underline">Quiz (interna.html)</a>
+      </footer>
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 text-white border border-teal-500/60 text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 translate-y-4"></div>
+
+<script>
+// ============================================================================
+// 1. DANE: 23 PLANY OPIEKI PIELĘGNIARSKIEJ (ICNP + NANDA)
+// ============================================================================
+const PLANS_BY_SECTION = {
+  'plans-zoladek': [
+    {
+      num: 1, tag: 'Zapalenie żołądka • Ból', color: 'amber',
+      title: 'Uczucie pobolewania w nadbrzuszu (proces zapalny błony śluzowej)',
+      icnp: 'Ból brzucha (10043953 DC)', nanda: 'Ból przewlekły',
+      goals: ['Zmniejszenie dolegliwości bólowych', 'Eliminowanie czynnika drażniącego'],
+      actions: [
+        'Ustalenie wyzwalacza bólu, odstawienie leków drażniących (NLPZ), używek i ostrych potraw; dieta dostosowana do nasilenia objawów.',
+        'Leki wg zleceń (antybiotyki przy H. pylori, leki zobojętniające lub IPP przy nadkwaśności); przygotowanie do gastroskopii.'
+      ]
+    },
+    {
+      num: 2, tag: 'Zapalenie żołądka • Wymioty', color: 'rose',
+      title: 'Możliwość odwodnienia z powodu utrzymujących się wymiotów',
+      icnp: 'Ryzyko odwodnienia (10041895 DC)', nanda: 'Ryzyko zaburzeń zrównoważonego bilansu płynów',
+      goals: ['Utrzymanie równowagi wodno-elektrolitowej', 'Warunki higieniczne'],
+      actions: [
+        'Miska nerkowata i lignina przy łóżku, pozycja siedząca lub na boku z uniesioną głową, płukanie ust po każdym wymiotowaniu, obserwacja częstości i treści wymiocin.',
+        'Ocena odwodnienia i jonogramu; nawadnianie p.o. (małe łyki: woda, gorzka herbata, rumianek/mięta) lub i.v. (NaCl z KCl — łatwa hipochloremia, hiponatremia i hipokaliemia!); leki p/wymiotne.'
+      ]
+    },
+    {
+      num: 3, tag: 'Zapalenie żołądka • Wzdęcia', color: 'teal',
+      title: 'Uczucie pełności po posiłkach z powodu wzdęć',
+      icnp: 'Zaburzona funkcja układu pokarmowego (10022931 DC), negatywne wydalanie gazów (10012725 F)', nanda: 'Zaburzona perystaltyka przewodu pokarmowego',
+      goals: ['Unormowanie perystaltyki jelit'],
+      actions: [
+        'Spokojne jedzenie, dokładne żucie, brak ożywionych rozmów przy posiłku; kontrola wypróżnień.',
+        'Eliminacja tłustych, wzdymających, nadmiaru błonnika i cukrów prostych; zioła (mięta, dziurawiec).'
+      ]
+    },
+    {
+      num: 4, tag: 'Zapalenie żołądka • Apetyt', color: 'blue',
+      title: 'Utrata apetytu z powodu nudności i odbijania (nadkwaśność)',
+      icnp: 'Brak apetytu (10033399 DC)', nanda: 'Zaburzenie równowagi w odżywianiu — za mało',
+      goals: ['Poprawa łaknienia', 'Ustąpienie objawów dyspeptycznych'],
+      actions: [
+        'Dieta zobojętniająca kwas, picie płynów MIĘDZY posiłkami; w autoimmunologicznym zapaleniu typu A pozajelitowa suplementacja witaminy B12.',
+        'Płukanie jamy ustnej środkami neutralizującymi zapach (mięta, woda utleniona, płyn stomatologiczny).'
+      ]
+    },
+    {
+      num: 5, tag: 'Wrzód • Ból', color: 'amber',
+      title: 'Ból brzucha spowodowany podrażnieniem niszy wrzodowej przez kwas',
+      icnp: 'Ból brzucha (10043953 DC)', nanda: 'Ból przewlekły',
+      goals: ['Zmniejszenie bólu', 'Zobojętnienie kwasu żołądkowego'],
+      actions: [
+        'Podanie leków hamujących HCl (IPP), zobojętniających i antybiotykoterapii H. pylori; przygotowanie do gastroskopii; eliminacja używek, leków drażniących i stresu.'
+      ]
+    },
+    {
+      num: 6, tag: 'Wrzód • Dieta', color: 'indigo',
+      title: 'Niechęć do zmiany sposobu odżywiania (przyzwyczajenia i brak wiedzy)',
+      icnp: 'Konfliktowa postawa wobec reżimu diety (10024969 DC), brak wiedzy o reżimie diety (10021939 DC)', nanda: 'Nieprzestrzeganie zaleceń, niedostateczna wiedza',
+      goals: ['Przekonanie do diety', 'Prawidłowa masa ciała', 'Zapobieganie dyspepsji'],
+      actions: [
+        'Omówienie etapów diety wrzodowej i zaleceń Kiersta, nauka obliczania BMI, wspólne układanie przykładowych jadłospisów z pacjentem i rodziną.'
+      ]
+    },
+    {
+      num: 7, tag: 'Wrzód • Krwotok / Powikłania', color: 'rose',
+      title: 'Możliwość powikłań (krwawienie, perforacja) z powodu niewygojonej niszy wrzodowej',
+      icnp: 'Ryzyko krwotoku (10017268 DC)', nanda: 'Ryzyko krwawienia',
+      goals: ['Eradykacja H. pylori', 'Umiejętność rozpoznania objawów powikłań przez pacjenta'],
+      actions: [
+        'Edukacja nt. pełnego ukończenia eradykacji H. pylori (10–14 d), bezwzględnej szkodliwości NLPZ i używek, objawów krwawienia/perforacji oraz regularnych kontroli.'
+      ]
+    }
+  ],
+
+  'plans-jelita': [
+    {
+      num: 8, tag: 'WZJG / Crohn • Wchłanianie', color: 'indigo',
+      title: 'Osłabienie spowodowane zaburzonym wchłanianiem składników odżywczych',
+      icnp: 'Osłabienie (10022880 DC), niedożywienie (10011602 F)', nanda: 'Zaburzenie równowagi w odżywianiu — za mało',
+      goals: ['Przywrócenie stanu odżywienia', 'Zapobieganie zaostrzeniu zapalenia jelit'],
+      actions: [
+        'Parametry życiowe min. 2×/d + codzienne ważenie, kontrola elektrolitów, nawadnianie p.o./i.v.',
+        'W ciężkim zaostrzeniu dieta płynna lub żywienie pozajelitowe; farmakoterapia (GKS, aminosalicylany, immunosupresja) i edukacja dietetyczna.'
+      ]
+    },
+    {
+      num: 9, tag: 'WZJG / Crohn • Biegunka & Ból', color: 'rose',
+      title: 'Nawracające bóle brzucha spowodowane wzmożoną kurczliwością jelit w biegunce',
+      icnp: 'Biegunka (10005933 DC), ból brzucha (10043953 DC)', nanda: 'Ból ostry',
+      goals: ['Zniesienie bólu', 'Unormowanie perystaltyki', 'Zapobieganie odwodnieniu', 'Higiena ciała'],
+      actions: [
+        'Obserwacja liczby i charakteru stolców (krew/śluz!), ocena bólu (VAS), leki p/bólowe i rozkurczowe, bilans płynów i ocena odwodnienia (tętno nitkowate, ↑hematokryt!).',
+        'Częsta toaleta jamy ustnej (rumianek), intymność, wietrzenie sali oraz NATŁUSZCZANIE okolicy odbytu po każdym luźnym stolcu!'
+      ]
+    }
+  ],
+
+  'plans-uchylki': [
+    {
+      num: 10, tag: 'Uchyłki • Ból', color: 'amber',
+      title: 'Dolegliwości bólowe w lewym dole biodrowym nasilające się po jedzeniu',
+      icnp: 'Ból (10023130 DC), ból brzucha (10043953 DC)', nanda: 'Ból ostry',
+      goals: ['Zmniejszenie dolegliwości bólowych'],
+      actions: [
+        'Leki rozkurczowe, wygodna pozycja, obserwacja wypróżnień, przygotowanie do kolonoskopii; w zapaleniu uchyłków — dieta ścisła i antybiotyki!'
+      ]
+    },
+    {
+      num: 11, tag: 'Uchyłki • Wzdęcia', color: 'teal',
+      title: 'Uczucie pełności i rozpierania w jamie brzusznej (gazy)',
+      icnp: 'Ból brzucha (10043953 DC), wzdęcie (10007985 F)', nanda: 'Zaburzona perystaltyka przewodu pokarmowego',
+      goals: ['Eliminacja wzdęć', 'Usprawnienie motoryki jelit'],
+      actions: [
+        'Leki spazmolityczne/antycholinergiczne i przeciw wzdęciom; metody naturalne: probiotyki (jogurt, kefir), zioła (rumianek, mięta, dziurawiec), przyprawy (estragon, bazylia, kminek), ruch, BMI i unikanie nagłego nadmiaru błonnika.'
+      ]
+    },
+    {
+      num: 12, tag: 'Uchyłki • Powikłania', color: 'rose',
+      title: 'Możliwość powikłań (perforacja, ropień, krwotok) z powodu zalegania w uchyłkach',
+      icnp: 'Ryzyko infekcji (10015133 DC), ryzyko krwotoku (10017268 DC)', nanda: 'Ryzyko krwawienia, ryzyko infekcji',
+      goals: ['Unormowanie wypróżnień', 'Przygotowanie do samokontroli'],
+      actions: [
+        'Kontrola wypróżnień, edukacja diety bogatobłonnikowej i objawów alarmowych; przy perforacji, zapaleniu otrzewnej, ropniu lub krwotoku — przygotowanie do operacji!'
+      ]
+    }
+  ],
+
+  'plans-trzustka': [
+    {
+      num: 13, tag: 'OZT • Ból & Dieta ścisła', color: 'rose',
+      title: 'Silny ból w nadbrzuszu wywołany ostrym stanem zapalnym trzustki',
+      icnp: 'Ból brzucha (10043953 DC)', nanda: 'Ból ostry',
+      goals: ['Eliminowanie dolegliwości bólowych'],
+      actions: [
+        'Leki p/bólowe i rozkurczowe, intensywne nawadnianie i.v., badania biochemiczne (lipaza, amylaza), przygotowanie do TK/MR.',
+        'Bezwzględna dieta ścisła przez 2–3 dni (utrzymywanie bólu/wymiotów opóźnia p.o.!); w ciężkim OZT żywienie dojelitowe przez zgłębnik nosowo-jelitowy (500–2000 ml/24 h).'
+      ]
+    },
+    {
+      num: 14, tag: 'OZT • Wstrząs / Hipowolemia', color: 'rose',
+      title: 'Możliwość wystąpienia wstrząsu z powodu znacznej hipowolemii',
+      icnp: 'Hypowolemia (10042020 DC)', nanda: 'Ryzyko wstrząsu',
+      goals: ['Wyrównanie gospodarki wodno-elektrolitowej'],
+      actions: [
+        'Pomiar parametrów życiowych CO 1 GODZINĘ (AS, RR, oddech, temp.); dostęp obwodowy i centralny (pobieranie krwi, przetaczanie płynów).',
+        'Cewnik do pęcherza (diureza godzinowa!), bilans płynów, badania 1–2×/d (morfologia, glikemia, elektrolity, nerki, krzepnięcie, enzymy, CRP), obserwacja skóry (zimny pot!) i pobudzenia psychoruchowego.'
+      ]
+    },
+    {
+      num: 15, tag: 'PZT • Ból przewlekły', color: 'amber',
+      title: 'Trudności w czynnościach codziennych z powodu przewlekłego bólu trzustkowego',
+      icnp: 'Deficyt samoopieki (10023410 DC)', nanda: 'Deficyty samoopieki',
+      goals: ['Zmniejszenie bólu', 'Zapobieganie zaostrzeniu PZT'],
+      actions: [
+        'Kontrola bólu co 3–4 h; leki spazmolityczne, przeciwbólowe (opioidy, paracetamol, tramadol) i enzymy trzustkowe; wygodna pozycja siedząca z pochyleniem tułowia do przodu.'
+      ]
+    },
+    {
+      num: 16, tag: 'PZT • Wyniszczenie', color: 'blue',
+      title: 'Osłabienie wynikające z wyniszczenia organizmu (złe wchłanianie)',
+      icnp: 'Osłabienie (10022880 DC), wyniszczenie (10011734 DC)', nanda: 'Zaburzenie równowagi w odżywianiu — za mało',
+      goals: ['Uzupełnianie niedoborów żywieniowych i enzymów'],
+      actions: [
+        'Częsta kontrola masy ciała/BMI, podawanie enzymów trzustkowych podczas posiłku, bilans płynów, przygotowanie do ERCP.',
+        'W wyniszczeniu udział w żywieniu pozajelitowym (glukoza, białko, elektrolity — szczególnie K+, witaminy), aseptyczna pielęgnacja linii i nadzór metaboliczny.'
+      ]
+    },
+    {
+      num: 17, tag: 'PZT • Nałogi', color: 'indigo',
+      title: 'Ryzyko nawrotów zaostrzeń z powodu alkoholu i palenia papierosów',
+      icnp: 'Uzależnienie od alkoholu (10041347 DC), nadużywanie tytoniu (10019766 DC)', nanda: 'Nieprzestrzeganie zachowań prozdrowotnych',
+      goals: ['Wyjaśnienie szkodliwości używek', 'Mobilizacja do rezygnacji z nałogów'],
+      actions: [
+        'Wspierające rozmowy, edukacja o bezwzględnej szkodliwości wszelkiego alkoholu, tytoniu i nadmiaru kawy, skierowanie na terapię uzależnień.'
+      ]
+    }
+  ],
+
+  'plans-watroba': [
+    {
+      num: 18, tag: 'Pęcherzyk żółciowy • Edukacja', color: 'amber',
+      title: 'Deficyt wiedzy na temat choroby i diety w schorzeniach pęcherzyka żółciowego',
+      icnp: 'Brak wiedzy o chorobie (10021994 DC), brak wiedzy o reżimie diety (10021939 DC)', nanda: 'Niedostateczna wiedza',
+      goals: ['Zapoznanie z dietą i czynnikami wywołującymi kolkę'],
+      actions: [
+        'Kontrola masy ciała, rozmowa edukacyjna z pacjentem i rodziną, konsultacja dietetyczki, materiały edukacyjne, zachęta do ruchu.'
+      ]
+    },
+    {
+      num: 19, tag: 'Wątroba • Żółtaczka / Świąd', color: 'amber',
+      title: 'Uporczywe swędzenie skóry w przebiegu żółtaczki',
+      icnp: 'Ryzyko zaburzenia integralności skóry (10015237 DC), świąd (10010934 F)', nanda: 'Ryzyko przerwania ciągłości skóry',
+      goals: ['Zmniejszenie świądu', 'Zapobieganie zakażeniu skóry'],
+      actions: [
+        'Krótkie paznokcie, higiena rąk (drapanie grozi zakażeniem!), delikatna toaleta + nawilżanie skóry wrażliwej min. 2×/d, leki p/świądowe.'
+      ]
+    },
+    {
+      num: 20, tag: 'Wątroba • Infekcje', color: 'teal',
+      title: 'Zwiększone ryzyko zakażeń z powodu obniżonej odporności',
+      icnp: 'Ryzyko infekcji (10015133 DC), zaburzona odporność (10041103 DC)', nanda: 'Ryzyko infekcji',
+      goals: ['Profilaktyka zakażeń'],
+      actions: [
+        'Rygorystyczna aseptyka/antyseptyka, kontrola i terminowa wymiana wkłuć/cewników z datowaniem, izolacja od źródeł infekcji, suplementacja witamin B, C oraz K (przy niskiej protrombinemii).'
+      ]
+    },
+    {
+      num: 21, tag: 'Marskość • Wodobrzusze & Paracenteza', color: 'blue',
+      title: 'Uczucie duszności z powodu wodobrzusza w marskości wątroby',
+      icnp: 'Duszność (10006461 DC), wodobrzusze (10002625 F)', nanda: 'Nieefektywne oddychanie',
+      goals: ['Poprawa wentylacji płuc', 'Zmniejszenie obrzęków'],
+      actions: [
+        'Wygodna pozycja, codzienny pomiar obwodu brzucha i masy ciała, bilans płynów, dieta bezsodowa (NaCl ≤1 g/d!), ograniczenie płynów i diuretyki.',
+        'Przygotowanie chorego i zestawu do nakłucia jamy otrzewnej (paracentezy) + monitoring po zabiegu oraz przetaczanie płynów i albumin i.v. przy hipoproteinemii!'
+      ]
+    },
+    {
+      num: 22, tag: 'Marskość • Krwotok z żylaków przełyku', color: 'rose',
+      title: 'Stan zagrożenia życia w przebiegu krwawienia z żylaków przełyku',
+      icnp: 'Ryzyko krwotoku (10017268 DC)', nanda: 'Ryzyko krwawienia',
+      goals: ['Czynności ratujące życie', 'Wtórna prewencja krwotoku'],
+      actions: [
+        'Intensywny monitoring, witamina K, leki obniżające ciśnienie wrotne, przetaczanie krwi/płynów (wstrząs krwotoczny!), asysta przy zakładaniu sondy Sengstakena-Blakemore\'a.',
+        'Po stabilizacji: przygotowanie do endoskopowej skleroterapii lub ligacji (gumowe opaski). Prewencja wtórna: nieselektywne β-blokery, zakaz alkoholu, ograniczenie wysiłku.'
+      ]
+    },
+    {
+      num: 23, tag: 'Marskość • Encefalopatia wątrobowa', color: 'indigo',
+      title: 'Możliwość wystąpienia encefalopatii wątrobowej (zaawansowana niewydolność)',
+      icnp: 'Ryzyko splątania (10023050 DC)', nanda: 'Ryzyko zaburzeń funkcji wątroby, ryzyko ostrego splątania',
+      goals: ['Zapobieganie rozwojowi encefalopatii'],
+      actions: [
+        'Obserwacja zaburzeń orientacji/osobowości/świadomości; opróżnianie jelit z toksyn: wysokie wlewy czyszczące oraz preparaty disacharydowe (laktuloza — obniża pH, kilka luźnych stolców/d).',
+        'Antybiotyki słabo wchłanialne (np. ampicylina/neomycyna) i leki wiążące amoniak; dieta 1600–2000 kcal (głównie węglowodany, białko ≤0,5 g/kg), zakaz alkoholu i leków uspokajających, zwalczanie zaparć i infekcji; przygotowanie do TK/EEG.'
+      ]
+    }
+  ]
+};
+
+// ============================================================================
+// 2. DANE: 5 PYTAŃ SPRAWDZAJĄCYCH Z KOŃCA ROZDZIAŁU
+// ============================================================================
+const CHECK_QUESTIONS = [
+  {
+    q: '1. Podaj różnicę w zaleceniach odnośnie do odżywiania się chorych z nadkwaśnością i niedokwaśnością żołądka.',
+    a: '• NADKWAŚNOŚĆ (cel: ograniczenie wydzielania HCl i osłona śluzówki): eliminacja substancji pobudzających sok żołądkowy (mocne rosoły, wywary, galarety, woda gazowana, kwaśne soki, alkohol, kawa, mocna herbata, ostre/wędzone/smażone) i ograniczenie błonnika; białko pełnowartościowe 1,2–1,5 g/kg; mleko maks. 0,7–1 l/d (nadmiar Ca pobudza gastrynę!); tłuszcze roślinne (30% energii) i słabe roztwory cukru hamują HCl; 5 chłodnych/papkowatych porcji.\n• NIEDOKWAŚNOŚĆ (cel: umiarkowane pobudzenie wydzielania HCl): potrawy estetyczne i aromatyczne (odruchowo-nerwowe pobudzenie), zupy czyste, soki z kiszonej kapusty/ogórków/pomidorów/marchwi/jabłek, barszcz kiszony; NIE pić dużo w trakcie jedzenia (nie rozcieńczać kwasu); bezwzględnie wyeliminować tłuszcze zwierzęce (hamują wydzielanie HCl!), błonnik, wzdymające i alkohol.'
+  },
+  {
+    q: '2. Jakich wskazówek dietetycznych i farmakologicznych udzielisz pacjentom z chorobą wrzodową żołądka i dwunastnicy?',
+    a: '• Farmakoterapia: ścisłe dokończenie pełnej 10–14-dniowej eradykacji H. pylori (np. terapia poczwórna bez bizmutu z IPP + antybiotyki), regularne branie leków hamujących/zobojętniających HCl, bezwzględne unikanie leków uszkadzających śluzówkę (szczególnie NLPZ i ich łączenia z GKS), regularne kontrole lekarskie i znajomość objawów powikłań (krwawienie, perforacja).\n• Dietoterapia: 3 etapy (zaostrzenie → osłabienie → remisja jak w nadkwaśności), suplementacja witamin (A, B2, B12, C, E, kw. pantotenowy), przestrzeganie zaleceń Kiersta (częste małe regularne posiłki, powolne dokładne żucie, kolacja 2 h przed snem, 0% alkoholu i papierosów, umiarkowane płyny przy jedzeniu, bez czytania/TV/telefonu/rozmów podczas jedzenia).'
+  },
+  {
+    q: '3. Omów opiekę u chorych z nieswoistym zapaleniem jelit (WZJG i choroba Leśniowskiego-Crohna).',
+    a: '• Monitoring i nawodnienie: pomiar temp., tętna i RR min. 2×/d, codzienne ważenie, obserwacja liczby i charakteru stolców (krew/śluz w WZJG, do 20/d), bilans płynów, ocena odwodnienia (tętno nitkowate, ↑Ht), kontrola elektrolitów, nawadnianie p.o./i.v.\n• Ból i higiena: ocena bólu (VAS), leki p/bólowe i rozkurczowe, toaleta jamy ustnej (rumianek), intymność, wietrzenie sali oraz natłuszczanie okolicy odbytu po każdym luźnym stolcu.\n• Żywienie i profilaktyka: w ciężkim rzucie dieta płynna lub żywienie pozajelitowe; później suplementacja białka, B12, A/D/E/K, Ca, Fe (+ cynk i dieta ubogoresztkowa w Crohnie ze zwężeniami), probiotyki, eliminacja produktów wzdymających/nasilających; rzucenie palenia; przy GKS profilaktyka osteoporozy (wit. D 1000 j./d + Ca 1000 mg/d).'
+  },
+  {
+    q: '4. Zaplanuj opiekę nad pacjentem z ostrym zapaleniem trzustki, uwzględniając pierwszoplanowe problemy pielęgnacyjne.',
+    a: '1) Silny opasujący ból w nadbrzuszu: podawanie leków p/bólowych i rozkurczowych z oceną skuteczności, wygodna pozycja, badania enzymów (lipaza, amylaza) i przygotowanie do TK/MR, bezwzględna dieta ścisła przez 2–3 dni (ból/wymioty opóźniają p.o.), a w ciężkim OZT wdrożenie ciągłego żywienia dojelitowego przez zgłębnik nosowo-jelitowy (500–2000 ml/24 h) lub pozajelitowego.\n2) Ryzyko wstrząsu z hipowolemii: pomiar podstawowych parametrów CO 1 GODZINĘ, dostęp obwodowy i centralny do intensywnej płynoterapii i pobrań krwi (1–2×/d: morfologia, glikemia, elektrolity, nerki, krzepnięcie, CRP), cewnik Foleya i diureza godzinowa, bilans płynów, obserwacja skóry (blada, zimny pot), świadomości/pobudzenia oraz higiena podczas wymiotów.'
+  },
+  {
+    q: '5. Wymień specjalistyczne badania diagnostyczne wykonywane w schorzeniach układu pokarmowego i sposób przygotowania do nich pacjentów.',
+    a: '• Gastroskopia: na czczo 6–8 h, wyjąć protezy/okulary/soczewki, lidokaina w sprayu, lewy bok; po badaniu 2 h bez jedzenia/picia (po wycinku chłodne płyny).\n• Kolonoskopia: 1–2 dni dieta płynna, dzień przed środek przeczyszczający do czystego płynu (ew. Enema), rano wkłucie i.v., krew (morfologia, krzepnięcie, elektrolity), oddać mocz; po 2 h bez p.o.\n• Sigmoidoskopia: bez znieczulenia; wlewka z fosforanów, na czczo, oddać mocz, wkłucie i.v.\n• Badanie kału: krew utajona = 3 dni bez mięsa (bogatoresztkowa); tłuszcze = 3 dni ubogotłuszczowa; bez ASA/przeczyszczających; dostarczyć w 30–60 min (pasożytów NIE chłodzić!).\n• ERCP: na czczo 6–8 h, bez protez/okularów, czopek NLPZ 30 min przed, kaniula na PRAWĄ rękę; po badaniu obserwować oddawanie moczu (atropina!).\n• USG brzucha: na czczo 8–12 h, leki p/gazom w przeddzień, 500 ml płynu przy ocenie pęcherza.\n• TK brzucha: na czczo bez jedzenia i picia 12 h, kaniula i.v., bez metalu, oddać mocz, wywiad klaustrofobii; po badaniu dużo płynów.'
+  }
+];
+
+// ============================================================================
+// 3. STAN APLIKACJI (THEME, MASTERY 1..8, CLOZE)
+// ============================================================================
+const NOTE_STORAGE = 'interna_notatki_pokarmowy_v1';
+let noteState = { theme: 'dark', mastered: [], cloze: false };
+
+function loadNoteState() {
+  try {
+    const saved = localStorage.getItem(NOTE_STORAGE);
+    if (saved) noteState = { ...noteState, ...JSON.parse(saved) };
+  } catch (e) {}
+  applyTheme();
+  applyMasteryUI();
+  applyClozeUI();
+}
+
+function saveNoteState() {
+  try { localStorage.setItem(NOTE_STORAGE, JSON.stringify(noteState)); } catch (e) {}
+}
+
+function applyTheme() {
+  const html = document.documentElement;
+  if (noteState.theme === 'dark') {
+    html.classList.add('dark');
+    document.getElementById('theme-btn').textContent = '☀️';
+  } else {
+    html.classList.remove('dark');
+    document.getElementById('theme-btn').textContent = '🌙';
+  }
+}
+
+function toggleTheme() {
+  noteState.theme = noteState.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  saveNoteState();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('opacity-0', 'translate-y-4');
+  el.classList.add('opacity-100', 'translate-y-0');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => {
+    el.classList.add('opacity-0', 'translate-y-4');
+    el.classList.remove('opacity-100', 'translate-y-0');
+  }, 2400);
+}
+
+// ============================================================================
+// 4. RENDEROWANIE PLANÓW OPIEKI I PYTAŃ SPRAWDZAJĄCYCH
+// ============================================================================
+function renderAllCarePlans() {
+  const badgeColors = {
+    blue: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
+    teal: 'bg-teal-500/15 text-teal-600 dark:text-teal-400',
+    rose: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+    indigo: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+    amber: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+    emerald: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+  };
+
+  Object.entries(PLANS_BY_SECTION).forEach(([containerId, list]) => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = list.map(p => `
+      <details class="care-plan-item group rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0f172a] overflow-hidden print-break-avoid">
+        <summary class="list-none cursor-pointer p-3.5 sm:p-4 flex items-center justify-between gap-3 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+          <div class="flex items-start sm:items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-extrabold text-xs flex items-center justify-center shrink-0">${p.num}</span>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider mb-1 ${badgeColors[p.color]}">${p.tag}</span>
+              <div class="font-bold text-xs sm:text-sm leading-snug">${p.title}</div>
+            </div>
+          </div>
+          <span class="text-slate-400 group-open:rotate-180 transition-transform text-sm shrink-0">▼</span>
+        </summary>
+        <div class="px-4 pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3 text-xs sm:text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700/70">
+              <span class="text-[10px] font-extrabold uppercase text-teal-600 dark:text-teal-400 block">Diagnoza ICNP®</span>
+              <span class="font-medium text-xs">${p.icnp}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700/70">
+              <span class="text-[10px] font-extrabold uppercase text-indigo-600 dark:text-indigo-400 block">Diagnoza NANDA</span>
+              <span class="font-medium text-xs">${p.nanda}</span>
+            </div>
+          </div>
+          <div>
+            <div class="font-extrabold text-[11px] uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">🎯 Cele opieki:</div>
+            <ul class="list-disc pl-5 space-y-0.5 text-xs text-slate-700 dark:text-slate-300">
+              ${p.goals.map(g => `<li>${g}</li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <div class="font-extrabold text-[11px] uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">🩺 Działania pielęgniarskie:</div>
+            <ul class="list-disc pl-5 space-y-1 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+              ${p.actions.map(a => `<li>${a}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </details>
+    `).join('');
+  });
+}
+
+function toggleSectionPlans(containerId) {
+  const items = document.querySelectorAll(`#${containerId} .care-plan-item`);
+  const anyClosed = Array.from(items).some(d => !d.open);
+  items.forEach(d => d.open = anyClosed);
+}
+
+function renderCheckQuestions() {
+  document.getElementById('check-questions-container').innerHTML = CHECK_QUESTIONS.map(item => `
+    <details class="group rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#0f172a] overflow-hidden print-break-avoid">
+      <summary class="list-none cursor-pointer p-4 flex items-center justify-between gap-3 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition">
+        <span class="font-bold text-sm sm:text-base">${item.q}</span>
+        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/15 text-teal-600 dark:text-teal-400 shrink-0 group-open:hidden">Pokaż odpowiedź</span>
+        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0 hidden group-open:inline">Ukryj</span>
+      </summary>
+      <div class="px-4 pb-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line bg-teal-500/5">
+        ${item.a}
+      </div>
+    </details>
+  `).join('');
+}
+
+// ============================================================================
+// 5. TRYB ZAKRYWANIA LICZB (ACTIVE RECALL)
+// ============================================================================
+function toggleClozeMode() {
+  noteState.cloze = !noteState.cloze;
+  saveNoteState();
+  applyClozeUI();
+  showToast(noteState.cloze ? 'Liczby zakryte! Kliknij wartość, aby ją odsłonić.' : 'Wszystkie liczby widoczne.');
+}
+
+function applyClozeUI() {
+  const btn = document.getElementById('cloze-btn');
+  const lbl = document.getElementById('cloze-label');
+  const vals = document.querySelectorAll('.cloze-val');
+
+  if (noteState.cloze) {
+    lbl.textContent = 'Pokaż liczby';
+    btn.classList.add('border-teal-500', 'text-teal-600', 'dark:text-teal-400');
+    vals.forEach(el => {
+      el.classList.add('blur-cloze');
+      el.classList.remove('revealed');
+    });
+  } else {
+    lbl.textContent = 'Zakryj liczby';
+    btn.classList.remove('border-teal-500', 'text-teal-600', 'dark:text-teal-400');
+    vals.forEach(el => el.classList.remove('blur-cloze', 'revealed'));
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('.blur-cloze');
+  if (target) target.classList.toggle('revealed');
+});
+
+// ============================================================================
+// 6. ODHACZANIE OPANOWANYCH DZIAŁÓW (8 SEKCJI)
+// ============================================================================
+function toggleSectionMastery(secNum) {
+  if (noteState.mastered.includes(secNum)) {
+    noteState.mastered = noteState.mastered.filter(n => n !== secNum);
+  } else {
+    noteState.mastered.push(secNum);
+    showToast(`Dział ${secNum} oznaczony jako opanowany ✓`);
+  }
+  saveNoteState();
+  applyMasteryUI();
+}
+
+function applyMasteryUI() {
+  const total = 8;
+  const done = noteState.mastered.length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('mastery-text').textContent = `${done} / ${total}`;
+  document.getElementById('mastery-bar').style.width = `${pct}%`;
+
+  for (let i = 1; i <= total; i++) {
+    const isDone = noteState.mastered.includes(i);
+    const btn = document.getElementById('btn-mastery-' + i);
+    const check = document.getElementById('toc-check-' + i);
+    if (check) check.classList.toggle('hidden', !isDone);
+    if (btn) {
+      if (isDone) {
+        btn.textContent = '✓ Opanowane';
+        btn.className = 'no-print px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 transition';
+      } else {
+        btn.textContent = '☐ Oznacz jako opanowane';
+        btn.className = 'no-print px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition';
+      }
+    }
+  }
+}
+
+// ============================================================================
+// 7. WYSZUKIWARKA LIVE & PASEK POSTĘPU PRZEWIJANIA
+// ============================================================================
+function filterNotes() {
+  const input = document.getElementById('note-search');
+  const q = input.value.trim().toLowerCase();
+  const clearBtn = document.getElementById('clear-search');
+  const status = document.getElementById('search-status');
+  const blocks = document.querySelectorAll('.searchable-block');
+
+  clearBtn.classList.toggle('hidden', !q);
+
+  if (!q) {
+    blocks.forEach(b => b.classList.remove('hidden'));
+    document.querySelectorAll('.care-plan-item').forEach(d => d.classList.remove('hidden'));
+    status.classList.add('hidden');
+    return;
+  }
+
+  let matchedBlocks = 0;
+  blocks.forEach(b => {
+    const match = b.textContent.toLowerCase().includes(q);
+    b.classList.toggle('hidden', !match);
+    if (match) matchedBlocks++;
+  });
+
+  document.querySelectorAll('.care-plan-item').forEach(d => {
+    const m = d.textContent.toLowerCase().includes(q);
+    d.classList.toggle('hidden', !m);
+    if (m) d.open = true;
+  });
+
+  status.classList.remove('hidden');
+  status.textContent = matchedBlocks > 0
+    ? `Znaleziono dopasowania w ${matchedBlocks} sekcjach.`
+    : 'Brak wyników dla podanej frazy.';
+}
+
+function clearSearch() {
+  document.getElementById('note-search').value = '';
+  filterNotes();
+}
+
+window.addEventListener('scroll', () => {
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docH > 0 ? Math.min(100, Math.round((window.scrollY / docH) * 100)) : 0;
+  document.getElementById('read-progress').style.width = pct + '%';
+});
+
+// ============================================================================
+// START
+// ============================================================================
+renderAllCarePlans();
+renderCheckQuestions();
+loadNoteState();
+</script>
+</body>
+</html>
