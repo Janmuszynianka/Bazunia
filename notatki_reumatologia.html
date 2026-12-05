@@ -63,7 +63,7 @@
       </div>
 
       <!-- Przyciski akcji -->
-      <div class="flex items-center gap-2 flex-wrap">
+     <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <button id="cloze-btn" onclick="toggleClozeMode()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition flex items-center gap-1.5" title="Zakryj kluczowe liczby i klikaj, aby sprawdzać pamięć">
           <span>🧠</span>
           <span id="cloze-label">Zakryj liczby</span>
@@ -74,30 +74,38 @@
           <span>PDF</span>
         </button>
 
-        <a href="notatki_cukrzyca.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden 2xl:inline-flex items-center gap-1">
-          <span>📘</span><span>Cukrzyca</span>
-        </a>
-        <a href="notatki_endokryny.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden 2xl:inline-flex items-center gap-1">
-          <span>🧬</span><span>Endokryny</span>
-        </a>
-        <a href="notatki_kardiologia.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden 2xl:inline-flex items-center gap-1">
+        <a href="notatki_kardiologia.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition inline-flex items-center gap-1">
           <span>❤️</span><span>Kardio</span>
         </a>
-        <a href="notatki_moczowy.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden 2xl:inline-flex items-center gap-1">
-          <span>💧</span><span>Moczowy</span>
-        </a>
-        <a href="notatki_oddechowy.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden xl:inline-flex items-center gap-1">
+
+        <a href="notatki_oddechowy.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition inline-flex items-center gap-1">
           <span>🫁</span><span>Oddechowy</span>
         </a>
-        <a href="notatki_pokarmowy.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition hidden xl:inline-flex items-center gap-1">
+
+        <a href="notatki_pokarmowy.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition inline-flex items-center gap-1">
           <span>🍽️</span><span>Pokarmowy</span>
+        </a>
+
+        <a href="notatki_moczowy.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition inline-flex items-center gap-1">
+          <span>💧</span><span>Moczowy</span>
+        </a>
+
+        <a href="notatki_endokryny.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition inline-flex items-center gap-1">
+          <span>🧬</span><span>Endokryny</span>
+        </a>
+
+        <a href="notatki_cukrzyca.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition inline-flex items-center gap-1">
+          <span>📘</span><span>Cukrzyca</span>
+        </a>
+
+        <a href="notatki_reumatologia.html" class="px-2.5 py-2 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:border-teal-500 transition inline-flex items-center gap-1">
+          <span>🦴</span><span>Reumato</span>
         </a>
 
         <a href="interna.html" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-teal-500 to-sky-600 text-white shadow-md shadow-teal-500/20 hover:brightness-110 transition inline-flex items-center gap-1.5">
           <span>📝</span>
           <span>Quiz</span>
         </a>
-
         <button id="theme-btn" onclick="toggleTheme()" class="w-9 h-9 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center hover:border-teal-500 transition text-base" title="Zmień motyw jasny/ciemny">
           ☀️
         </button>
